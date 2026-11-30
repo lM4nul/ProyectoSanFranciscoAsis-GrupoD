@@ -11,9 +11,16 @@
       "nav_label":"<i class=\"fas fa-sign-in-alt\"></i>&nbsp;Crear Cuenta"
     },
     {
+
       "id": "Menu_Categorias",
       "nav_url": "index.php?page=Mnt-Categorias-CategoriaList",
       "nav_label":"<i class=\"fas fa-tags\"></i>&nbsp;Categorías"
+    },
+    {
+      "id": "Menu_Ventas",
+      "nav_url": "index.php?page=Mnt-Ventas-VentaList",
+      "nav_label":"<i class=\"fas fa-cash-register\"></i>&nbsp;Ventas"
+
     }
   ],
   "private": [
