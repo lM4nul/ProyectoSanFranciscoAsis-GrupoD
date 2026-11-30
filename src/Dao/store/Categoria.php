@@ -9,6 +9,7 @@ const CATEGORIA_SELECT_BY_ID = "SELECT `catcod`,`catnombre` FROM `categoria` whe
 const CATEGORIA_INSERT = "insert into `categoria` ( `catnombre`) values (:catnombre);";
 const CATEGORIA_UPDATE = "update `categoria` set `catnombre` = :catnombre where `catcod` = :catcod;";
 const CATEGORIA_DELETE = "delete from `categoria` where `catcod` = :catcod;";
+const CATEGORIA_SELECT_PRODUCTOS_COUNT = "SELECT COUNT(`p`.`prodcod`) AS `total` FROM `producto` `p` WHERE `p`.`catcod` = :catcod;";
 
 
 class Categoria extends Table
@@ -69,5 +70,16 @@ class Categoria extends Table
                 "catcod" => $catcod
             ]
         );
+    }
+
+    public static function tieneProductos(int $catcod): bool
+    {
+        $tmpCount = self::obtenerUnRegistro(
+            CATEGORIA_SELECT_PRODUCTOS_COUNT,
+            [
+                "catcod" => $catcod
+            ]
+        );
+        return $tmpCount !== false && $tmpCount !== null && intval($tmpCount["total"]) > 0;
     }
 }

@@ -25,6 +25,7 @@ class ProductoForm extends PublicController
     private $prodpresentacion = "";
     private $prodrequiereceta = false;
     private $prodprecio = 0;
+    private $prodstock = 0;
     private $prodimagen = "";
     private $prodest = "ACT";
 
@@ -107,6 +108,7 @@ class ProductoForm extends PublicController
             $this->prodpresentacion = $this->xss($tmpProductoRow["prodpresentacion"] ?? "");
             $this->prodrequiereceta = (bool)$tmpProductoRow["prodrequiereceta"];
             $this->prodprecio = $tmpProductoRow["prodprecio"];
+            $this->prodstock = intval($tmpProductoRow["prodstock"]);
             $this->prodimagen = $this->xss($tmpProductoRow["prodimagen"] ?? "");
             $this->prodest = $this->xss($tmpProductoRow["prodest"] ?? "");
         }
@@ -122,6 +124,7 @@ class ProductoForm extends PublicController
         $this->prodpresentacion = $this->xss($_POST["prodpresentacion"] ?? "");
         $this->prodrequiereceta = (($_POST["prodrequiereceta"] ?? "0") === "1");
         $this->prodprecio = floatval($_POST["prodprecio"] ?? "0");
+        $this->prodstock = intval($_POST["prodstock"] ?? "0");
         $this->prodimagen = $this->xss($_POST["prodimagen"] ?? "");
         $this->prodest = $this->xss($_POST["prodest"] ?? "");
     }
@@ -141,12 +144,20 @@ class ProductoForm extends PublicController
             $this->registerError("El Código de Categoría es requerido", true);
         }
 
+        if (!CategoriaDao::getById($this->catcod)) {
+            $this->registerError("La Categoría indicada no existe", true);
+        }
+
         if (Validators::IsEmpty($this->prodnombre)) {
             $this->registerError("El Nombre del Producto es requerido", true);
         }
 
         if (!is_numeric($_POST["prodprecio"] ?? "") || $this->prodprecio < 0) {
             $this->registerError("El Precio debe ser un número mayor o igual a cero", true);
+        }
+
+        if (!is_numeric($_POST["prodstock"] ?? "") || $this->prodstock < 0) {
+            $this->registerError("El Stock debe ser un número entero mayor o igual a cero", true);
         }
 
         if (!in_array($_POST["prodrequiereceta"] ?? "", ["0", "1"], true)) {
@@ -175,6 +186,7 @@ class ProductoForm extends PublicController
                     $tmpPresentacion,
                     $this->prodrequiereceta,
                     $this->prodprecio,
+                    $this->prodstock,
                     $tmpImagen,
                     $this->prodest
                 )) {
@@ -190,6 +202,7 @@ class ProductoForm extends PublicController
                     $tmpPresentacion,
                     $this->prodrequiereceta,
                     $this->prodprecio,
+                    $this->prodstock,
                     $tmpImagen,
                     $this->prodest,
                     $this->prodcod
@@ -240,6 +253,7 @@ class ProductoForm extends PublicController
         $this->viewData["prodpresentacion"] = $this->prodpresentacion;
         $this->viewData["prodrequiereceta"] = $this->prodrequiereceta ? 1 : 0;
         $this->viewData["prodprecio"] = $this->prodprecio;
+        $this->viewData["prodstock"] = $this->prodstock;
         $this->viewData["prodimagen"] = $this->prodimagen;
         $this->viewData["prodest"] = $this->prodest;
         $this->viewData["readonly"] = "";
