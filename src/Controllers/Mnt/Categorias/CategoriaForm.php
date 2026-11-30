@@ -97,20 +97,11 @@ class CategoriaForm extends PublicController
     private function getPostBody(): void
     {
         $this->validateXsfToken($_POST["xsftoken"] ?? "");
+        $this->catcod = intval($_POST["catcod"] ?? "0");
         $this->catnombre = $this->xss($_POST["catnombre"] ?? "");
     }
     private function validatePostBody(): bool
     {
-        if ($this->mode === "DEL") {
-            if ($this->catcod <= 0) {
-                $this->registerError("El Código de la Categoría no es válido", true);
-            }
-            if (CategoriaDao::tieneProductos($this->catcod)) {
-                $this->registerError("No se puede eliminar la categoría porque tiene productos asociados. Elimine primero los productos.", true);
-            }
-            return !$this->hasErrors;
-        }
-
         if (Validators::IsEmpty($this->catnombre)) {
             $this->registerError("El Nombre de la Categoría es requerido", true);
         }

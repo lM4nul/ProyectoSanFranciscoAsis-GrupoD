@@ -4,12 +4,11 @@ namespace Dao\Store;
 
 use Dao\Table;
 
-const STORE_CATEGORIA_SELECT_ALL = "SELECT `catcod`,`catnombre` FROM `categoria`";
-const STORE_CATEGORIA_SELECT_BY_ID = "SELECT `catcod`,`catnombre` FROM `categoria` where `catcod` = :catcod;";
-const STORE_CATEGORIA_INSERT = "insert into `categoria` ( `catnombre`) values (:catnombre);";
-const STORE_CATEGORIA_UPDATE = "update `categoria` set `catnombre` = :catnombre where `catcod` = :catcod;";
-const STORE_CATEGORIA_DELETE = "delete from `categoria` where `catcod` = :catcod;";
-const STORE_CATEGORIA_SELECT_PRODUCTOS_COUNT = "SELECT COUNT(`p`.`prodcod`) AS `total` FROM `producto` `p` WHERE `p`.`catcod` = :catcod;";
+const CATEGORIA_SELECT_ALL = "SELECT `catcod`,`catnombre` FROM `categoria`";
+const CATEGORIA_SELECT_BY_ID = "SELECT `catcod`,`catnombre` FROM `categoria` where `catcod` = :catcod;";
+const CATEGORIA_INSERT = "insert into `categoria` ( `catnombre`) values (:catnombre);";
+const CATEGORIA_UPDATE = "update `categoria` set `catnombre` = :catnombre where `catcod` = :catcod;";
+const CATEGORIA_DELETE = "delete from `categoria` where `catcod` = :catcod;";
 
 
 class Categoria extends Table
@@ -26,14 +25,13 @@ class Categoria extends Table
     public static function getAll(): array
     {
         return self::obtenerRegistros(
-            STORE_CATEGORIA_SELECT_ALL,
-            []
+           CATEGORIA_SELECT_ALL,[]     
         );
     }
     public static function getById(int $catcod)
     {
         return self::obtenerUnRegistro(
-            STORE_CATEGORIA_SELECT_BY_ID,
+            CATEGORIA_SELECT_BY_ID,
             [
                 "catcod" => $catcod
             ]
@@ -43,7 +41,7 @@ class Categoria extends Table
         string $catnombre
     ) {
         return self::executeNonQuery(
-            STORE_CATEGORIA_INSERT,
+            CATEGORIA_INSERT,
             [
                 "catnombre" => $catnombre
             ]
@@ -55,7 +53,7 @@ class Categoria extends Table
         int $catcod
     ) {
         return self::executeNonQuery(
-            STORE_CATEGORIA_UPDATE,
+            CATEGORIA_UPDATE,
             [
                 "catnombre" => $catnombre,
                 "catcod" => $catcod
@@ -66,21 +64,10 @@ class Categoria extends Table
     public static function delete(int $catcod)
     {
         return self::executeNonQuery(
-            STORE_CATEGORIA_DELETE,
+            CATEGORIA_DELETE,
             [
                 "catcod" => $catcod
             ]
         );
-    }
-
-    public static function tieneProductos(int $catcod): bool
-    {
-        $tmpCount = self::obtenerUnRegistro(
-            STORE_CATEGORIA_SELECT_PRODUCTOS_COUNT,
-            [
-                "catcod" => $catcod
-            ]
-        );
-        return $tmpCount !== false && $tmpCount !== null && intval($tmpCount["total"]) > 0;
     }
 }
