@@ -9,6 +9,7 @@ const STORE_VENTA_SELECT_BY_ID = "SELECT `v`.`ventacod`,`v`.`usercod`,`v`.`venta
 const STORE_VENTA_INSERT = "insert into `venta` ( `usercod`, `ventafch`, `ventatotal`, `ventaest`, `ventapagoref`, `ventadsc`) values (:usercod, :ventafch, :ventatotal, :ventaest, :ventapagoref, :ventadsc);";
 const STORE_VENTA_UPDATE = "update `venta` set `usercod` = :usercod, `ventafch` = :ventafch, `ventatotal` = :ventatotal, `ventaest` = :ventaest, `ventapagoref` = :ventapagoref, `ventadsc` = :ventadsc where `ventacod` = :ventacod;";
 const STORE_VENTA_DELETE = "delete from `venta` where `ventacod` = :ventacod;";
+const STORE_VENTA_UPDATE_TOTAL = "update `venta` set `ventatotal` = COALESCE((SELECT SUM(`detallesubtotal`) FROM `detalle_venta` WHERE `ventacod` = :ventacod), 0) where `ventacod` = :ventacod;";
 const STORE_VENTA_SELECT_USUARIO_EXISTS = "SELECT `usercod` FROM `usuario` WHERE `usercod` = :usercod;";
 
 
@@ -104,5 +105,15 @@ class Venta extends Table
             ]
         );
         return $tmpUsuario !== false && $tmpUsuario !== null;
+    }
+
+    public static function recalcularTotal(int $ventacod): bool
+    {
+        return self::executeNonQuery(
+            STORE_VENTA_UPDATE_TOTAL,
+            [
+                "ventacod" => $ventacod
+            ]
+        );
     }
 }

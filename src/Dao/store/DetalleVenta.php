@@ -10,6 +10,9 @@ const STORE_DETALLE_VENTA_SELECT_BY_ID = "SELECT `d`.`detallecod`,`d`.`ventacod`
 const STORE_DETALLE_VENTA_INSERT = "insert into `detalle_venta` ( `ventacod`, `prodcod`, `detallenombre`, `detallecantidad`, `detalleprecio`, `detallesubtotal`) values (:ventacod, :prodcod, :detallenombre, :detallecantidad, :detalleprecio, :detallesubtotal);";
 const STORE_DETALLE_VENTA_UPDATE = "update `detalle_venta` set `ventacod` = :ventacod, `prodcod` = :prodcod, `detallenombre` = :detallenombre, `detallecantidad` = :detallecantidad, `detalleprecio` = :detalleprecio, `detallesubtotal` = :detallesubtotal where `detallecod` = :detallecod;";
 const STORE_DETALLE_VENTA_DELETE = "delete from `detalle_venta` where `detallecod` = :detallecod;";
+const STORE_DETALLE_VENTA_SELECT_PRODUCTO_COUNT = "SELECT COUNT(`d`.`detallecod`) AS `total` FROM `detalle_venta` `d` WHERE `d`.`prodcod` = :prodcod;";
+const STORE_DETALLE_VENTA_SUM_CANTIDAD_BY_VENTA = "SELECT COALESCE(SUM(`detallecantidad`),0) AS `total` FROM `detalle_venta` WHERE `ventacod` = :ventacod;";
+const STORE_DETALLE_VENTA_SUM_CANTIDAD_BY_VENTA_EXCLUDE = "SELECT COALESCE(SUM(`detallecantidad`),0) AS `total` FROM `detalle_venta` WHERE `ventacod` = :ventacod AND `detallecod` <> :detallecod;";
 
 
 class DetalleVenta extends Table
@@ -103,5 +106,37 @@ class DetalleVenta extends Table
                 "detallecod" => $detallecod
             ]
         );
+    }
+
+    public static function productoEnUso(int $prodcod): bool
+    {
+        $tmpCount = self::obtenerUnRegistro(
+            STORE_DETALLE_VENTA_SELECT_PRODUCTO_COUNT,
+            [
+                "prodcod" => $prodcod
+            ]
+        );
+        return $tmpCount !== false && $tmpCount !== null && intval($tmpCount["total"]) > 0;
+    }
+
+    public static function sumCantidadByVenta(int $ventacod, int $excluirDetallecod = 0): int
+    {
+        if ($excluirDetallecod > 0) {
+            $tmpRow = self::obtenerUnRegistro(
+                STORE_DETALLE_VENTA_SUM_CANTIDAD_BY_VENTA_EXCLUDE,
+                [
+                    "ventacod" => $ventacod,
+                    "detallecod" => $excluirDetallecod
+                ]
+            );
+        } else {
+            $tmpRow = self::obtenerUnRegistro(
+                STORE_DETALLE_VENTA_SUM_CANTIDAD_BY_VENTA,
+                [
+                    "ventacod" => $ventacod
+                ]
+            );
+        }
+        return ($tmpRow !== false && $tmpRow !== null) ? intval($tmpRow["total"]) : 0;
     }
 }

@@ -117,7 +117,6 @@ class VentaForm extends PublicController
         $this->validateXsfToken($_POST["xsftoken"] ?? "");
         $this->usercod = intval($_POST["usercod"] ?? "0");
         $this->ventafch = trim($_POST["ventafch"] ?? "");
-        $this->ventatotal = floatval($_POST["ventatotal"] ?? "0");
         $this->ventaest = $this->xss($_POST["ventaest"] ?? "");
         $this->ventapagoref = $this->xss($_POST["ventapagoref"] ?? "");
         $this->ventadsc = $this->xss($_POST["ventadsc"] ?? "");
@@ -145,10 +144,6 @@ class VentaForm extends PublicController
 
         if ($this->ventafch === "" || strtotime($this->ventafch) === false) {
             $this->registerError("La Fecha de la Venta es requerida y debe ser válida", true);
-        }
-
-        if (!is_numeric($_POST["ventatotal"] ?? "") || $this->ventatotal < 0) {
-            $this->registerError("El Total debe ser un número mayor o igual a cero", true);
         }
 
         if (!in_array($this->ventaest, ["PEN", "PAG", "ANU"], true)) {
@@ -186,6 +181,7 @@ class VentaForm extends PublicController
                     $tmpDsc,
                     $this->ventacod
                 )) {
+                    VentaDao::recalcularTotal($this->ventacod);
                     Site::redirectToWithMsg(VENTA_LIST_URL, "Venta Actualizada Satisfactoriamente");
                 }
                 break;
@@ -241,6 +237,7 @@ class VentaForm extends PublicController
 
         $this->viewData["readonly"] = "";
         $this->viewData["disabled"] = "";
+        $this->viewData["totalReadOnly"] = "readonly";
         $this->viewData["showGuardar"] = true;
         if (in_array($this->mode, ["DSP", "DEL"])) {
             $this->viewData["readonly"] = "readonly";

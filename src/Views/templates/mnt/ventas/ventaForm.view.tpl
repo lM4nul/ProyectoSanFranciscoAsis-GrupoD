@@ -17,8 +17,8 @@
                 id="ventafch" />
         </div>
         <div class="row my-3">
-            <label class="col-12 col-m-5 col-l-4" for="ventatotal">Total</label>
-            <input {{readonly}} class="col-12 col-m-7 col-l-8" type="number" step="0.01" name="ventatotal" value="{{ventatotal}}"
+            <label class="col-12 col-m-5 col-l-4" for="ventatotal">Total (calculado desde el detalle)</label>
+            <input {{totalReadOnly}} class="col-12 col-m-7 col-l-8" type="number" step="0.01" name="ventatotal" value="{{ventatotal}}"
                 id="ventatotal" />
         </div>
         <div class="row my-3">

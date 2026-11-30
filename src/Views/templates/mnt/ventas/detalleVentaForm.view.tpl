@@ -12,9 +12,12 @@
             <select {{disabled}} class="col-12 col-m-7 col-l-8" name="prodcod" id="prodcod">
                 <option value="0">-- Seleccione un producto --</option>
                 {{foreach productos}}
-                <option value="{{prodcod}}" {{if selected}}selected{{endif selected}}>{{prodnombre}}</option>
+                <option value="{{prodcod}}" data-stock="{{prodstock}}" {{if selected}}selected{{endif selected}}>{{prodnombre}}</option>
                 {{endfor productos}}
             </select>
+        </div>
+        <div class="row my-3">
+            <span class="col-12 col-m-7 offset-m-5 col-l-8 offset-l-4" id="stockInfo"></span>
         </div>
         <div class="row my-3">
             <label class="col-12 col-m-5 col-l-4" for="detallenombre">Nombre en el detalle</label>
@@ -50,6 +53,18 @@
             const cantidad = document.querySelector("#detallecantidad");
             const precio = document.querySelector("#detalleprecio");
             const subtotal = document.querySelector("#detallesubtotal");
+            const stockInfo = document.querySelector("#stockInfo");
+            const otrasCantidad = {{otrasCantidad}};
+            const actualizarStock = ()=>{
+                const option = prodcod.options[prodcod.selectedIndex];
+                if (!option || option.value === "0") {
+                    stockInfo.textContent = "";
+                    return;
+                }
+                const stock = parseInt(option.getAttribute("data-stock") || "0", 10);
+                const disponible = stock - otrasCantidad;
+                stockInfo.textContent = "Disponible: " + disponible + " unidades (stock " + stock + ")";
+            };
             const calcular = ()=>{
                 const c = parseFloat(cantidad.value || "0");
                 const p = parseFloat(precio.value || "0");
@@ -58,10 +73,12 @@
             prodcod.addEventListener("change", (e)=>{
                 const option = e.target.options[e.target.selectedIndex];
                 nombre.value = option.value !== "0" ? option.text : "";
+                actualizarStock();
                 calcular();
             });
             cantidad.addEventListener("input", calcular);
             precio.addEventListener("input", calcular);
+            actualizarStock();
             document.querySelector("#btnCancelar").addEventListener("click", (e)=>{
                 e.preventDefault();
                 e.stopPropagation();

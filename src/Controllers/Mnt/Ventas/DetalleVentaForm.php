@@ -164,6 +164,19 @@ class DetalleVentaForm extends PublicController
             $this->registerError("La Cantidad debe ser un número mayor a cero", true);
         }
 
+        $tmpStock = intval($tmpProducto["prodstock"] ?? 0);
+        $tmpOtrasCantidades = DetalleVentaDao::sumCantidadByVenta(
+            $this->ventacod,
+            $this->mode === "UPD" ? $this->detallecod : 0
+        );
+        $tmpDisponible = $tmpStock - $tmpOtrasCantidades;
+        if ($this->detallecantidad > $tmpDisponible) {
+            $this->registerError(
+                "Stock insuficiente: solo hay " . max(0, $tmpDisponible) . " unidades disponibles de este producto",
+                true
+            );
+        }
+
         if (!is_numeric($_POST["detalleprecio"] ?? "") || $this->detalleprecio < 0) {
             $this->registerError("El Precio debe ser un número mayor o igual a cero", true);
         }
@@ -185,6 +198,7 @@ class DetalleVentaForm extends PublicController
                     $this->detalleprecio,
                     $tmpSubtotal
                 )) {
+                    VentaDao::recalcularTotal($this->ventacod);
                     Site::redirectToWithMsg($tmpListUrl, "Detalle de Venta Agregado Satisfactoriamente");
                 }
                 break;
@@ -198,6 +212,7 @@ class DetalleVentaForm extends PublicController
                     $tmpSubtotal,
                     $this->detallecod
                 )) {
+                    VentaDao::recalcularTotal($this->ventacod);
                     Site::redirectToWithMsg($tmpListUrl, "Detalle de Venta Actualizado Satisfactoriamente");
                 }
                 break;
@@ -205,6 +220,7 @@ class DetalleVentaForm extends PublicController
                 if (DetalleVentaDao::delete(
                     $this->detallecod
                 )) {
+                    VentaDao::recalcularTotal($this->ventacod);
                     Site::redirectToWithMsg($tmpListUrl, "Detalle de Venta Eliminado Satisfactoriamente");
                 }
                 break;
@@ -261,6 +277,10 @@ class DetalleVentaForm extends PublicController
             $productos[$key]["selected"] = (intval($producto["prodcod"]) === intval($this->prodcod)) ? 1 : 0;
         }
         $this->viewData["productos"] = $productos;
+        $this->viewData["otrasCantidad"] = DetalleVentaDao::sumCantidadByVenta(
+            $this->ventacod,
+            $this->mode === "UPD" ? $this->detallecod : 0
+        );
 
         $this->viewData["action"] = "index.php?page=Mnt-Ventas-DetalleVentaForm&mode=" . $this->mode . "&ventacod=" . $this->ventacod;
         if ($this->mode !== "INS") {
