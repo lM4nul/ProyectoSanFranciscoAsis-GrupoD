@@ -42,11 +42,6 @@
                 id="prodprecio" />
         </div>
         <div class="row my-3">
-            <label class="col-12 col-m-5 col-l-4" for="prodstock">Stock</label>
-            <input {{readonly}} class="col-12 col-m-7 col-l-8" type="number" min="0" step="1" name="prodstock" value="{{prodstock}}"
-                id="prodstock" />
-        </div>
-        <div class="row my-3">
             <label class="col-12 col-m-5 col-l-4" for="prodimagen">Imagen (url)</label>
             <input {{readonly}} class="col-12 col-m-7 col-l-8" type="text" name="prodimagen" value="{{prodimagen}}"
                 id="prodimagen" />
