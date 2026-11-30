@@ -7,6 +7,7 @@ use Views\Renderer;
 use Utilities\Site;
 use Utilities\Validators;
 use Dao\Store\Producto as ProductoDao;
+use Dao\Store\Categoria as CategoriaDao;
 
 const PRODUCTO_FORM_VIEW = "mnt/productos/productoForm";
 const PRODUCTO_FORM_XSF_SEED = "85a0ed52-52c6-45b0-b641-b57a6262ddb6";
@@ -126,6 +127,16 @@ class ProductoForm extends PublicController
     }
     private function validatePostBody(): bool
     {
+        if ($this->mode === "DEL") {
+            if ($this->prodcod <= 0) {
+                $this->registerError("El Código del Producto no es válido", true);
+            }
+            if (ProductoDao::enUso($this->prodcod)) {
+                $this->registerError("No se puede eliminar el producto porque está asociado a detalles de venta.", true);
+            }
+            return !$this->hasErrors;
+        }
+
         if ($this->catcod <= 0) {
             $this->registerError("El Código de Categoría es requerido", true);
         }
