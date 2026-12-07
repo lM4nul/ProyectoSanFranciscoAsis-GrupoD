@@ -1,4 +1,5 @@
-use clinica;
+USE clinica;
+
 -- Categorías de los productos de la tienda
 CREATE TABLE categoria (
   catcod BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -15,35 +16,35 @@ CREATE TABLE producto (
   prodpresentacion VARCHAR(120) NULL,      -- por ejemplo: caja con 10 tabletas
   prodrequiereceta BOOLEAN NOT NULL DEFAULT FALSE,
   prodprecio DECIMAL(10,2) NOT NULL,
+  prodstock INT NOT NULL DEFAULT 0,
   prodimagen VARCHAR(255) NULL,
   prodest CHAR(3) NOT NULL DEFAULT 'ACT',
   CONSTRAINT producto_categoria_fk FOREIGN KEY (catcod) REFERENCES categoria (catcod),
-  CONSTRAINT chk_producto_precio CHECK (prodprecio >= 0)
+  CONSTRAINT chk_producto_precio CHECK (prodprecio >= 0),
+  CONSTRAINT chk_producto_stock CHECK (prodstock >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
-
-
-USE clinica;
-
--- Existencias para controlar carrito y ventas
-ALTER TABLE `producto`
-    ADD COLUMN `prodstock` INT NOT NULL DEFAULT 0 AFTER `prodprecio`;
-
--- Carrito solo para usuarios logueados
+-- Carretilla solo para usuarios autenticados (reserva temporal de productos)
 CREATE TABLE `carretilla` (
     `usercod` BIGINT(10) NOT NULL,
     `prodcod` BIGINT NOT NULL,
     `crrctd` INT NOT NULL,
     `crrprc` DECIMAL(10, 2) NOT NULL,
     `crrfching` DATETIME NOT NULL,
+    `crrexpira` DATETIME NOT NULL,
+    `crrest` CHAR(3) NOT NULL DEFAULT 'ACT' COMMENT 'ACT=Activa, EXP=Expirada, CNF=Confirmada',
     PRIMARY KEY (`usercod`, `prodcod`),
     KEY `carretilla_producto_idx` (`prodcod`),
+    KEY `carretilla_prod_estado_expira_idx` (`prodcod`, `crrest`, `crrexpira`),
+    KEY `carretilla_user_estado_idx` (`usercod`, `crrest`, `crrexpira`),
     CONSTRAINT `carretilla_usuario_fk`
         FOREIGN KEY (`usercod`) REFERENCES `usuario` (`usercod`)
         ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT `carretilla_producto_fk`
         FOREIGN KEY (`prodcod`) REFERENCES `producto` (`prodcod`)
-        ON DELETE NO ACTION ON UPDATE NO ACTION
+        ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT `chk_carretilla_ctd` CHECK (`crrctd` > 0),
+    CONSTRAINT `chk_carretilla_precio` CHECK (`crrprc` >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- Cabecera de ventas
@@ -60,7 +61,8 @@ CREATE TABLE `venta` (
     KEY `venta_fecha_idx` (`ventafch`),
     CONSTRAINT `venta_usuario_fk`
         FOREIGN KEY (`usercod`) REFERENCES `usuario` (`usercod`)
-        ON DELETE NO ACTION ON UPDATE NO ACTION
+        ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT `chk_venta_total` CHECK (`ventatotal` >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
 -- Detalle de ventas
@@ -80,5 +82,8 @@ CREATE TABLE `detalle_venta` (
         ON DELETE NO ACTION ON UPDATE NO ACTION,
     CONSTRAINT `detalle_venta_producto_fk`
         FOREIGN KEY (`prodcod`) REFERENCES `producto` (`prodcod`)
-        ON DELETE NO ACTION ON UPDATE NO ACTION
+        ON DELETE NO ACTION ON UPDATE NO ACTION,
+    CONSTRAINT `chk_detalle_cantidad` CHECK (`detallecantidad` > 0),
+    CONSTRAINT `chk_detalle_precio` CHECK (`detalleprecio` >= 0),
+    CONSTRAINT `chk_detalle_subtotal` CHECK (`detallesubtotal` >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;

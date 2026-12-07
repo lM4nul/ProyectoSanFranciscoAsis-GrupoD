@@ -1,0 +1,57 @@
+<section class="WWTable">
+    <section class="depth-1">
+        <h2>Catálogo de productos</h2>
+        <p><a href="index.php?page=Mnt-Checkout-Cart">Ver carretilla ({{cartItemCount}})</a></p>
+        {{if showLoginMsg}}
+        <p><strong>Nota:</strong> Puede ver el catálogo sin iniciar sesión, pero para agregar productos y comprar debe <a href="index.php?page=Sec_Login">iniciar sesión</a>.</p>
+        {{endif showLoginMsg}}
+    </section>
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Presentación</th>
+                <th>Principio activo</th>
+                <th>Precio</th>
+                <th>Disponible</th>
+                <th>Requiere receta</th>
+                <th>Agregar a carretilla</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{if hasProductos}}
+            {{foreach productos}}
+            <tr>
+                <td>{{prodnombre}}</td>
+                <td>{{prodpresentacion}}</td>
+                <td>{{prodprincipio}}</td>
+                <td>{{prodprecio}}</td>
+                <td>{{disponible}}</td>
+                <td>{{requiereRecetaTxt}}</td>
+                <td>
+                    {{if canAdd}}
+                    <form action="index.php?page=Mnt-Checkout-CartAdd" method="post">
+                        <input type="hidden" name="xsftoken" value="{{~xsftoken}}" />
+                        <input type="hidden" name="prodcod" value="{{prodcod}}" />
+                        <input type="number" name="crrctd" min="1" max="{{disponible}}" value="1" style="width:70px;" />
+                        <button type="submit">Agregar</button>
+                    </form>
+                    {{endif canAdd}}
+                    {{if loginToBuy}}
+                    <a href="index.php?page=Sec_Login">Inicie sesión para comprar</a>
+                    {{endif loginToBuy}}
+                    {{ifnot hayStock}}
+                    <span>Sin stock</span>
+                    {{endifnot hayStock}}
+                </td>
+            </tr>
+            {{endfor productos}}
+            {{endif hasProductos}}
+            {{ifnot hasProductos}}
+            <tr>
+                <td colspan="7">No hay productos disponibles.</td>
+            </tr>
+            {{endifnot hasProductos}}
+        </tbody>
+    </table>
+</section>

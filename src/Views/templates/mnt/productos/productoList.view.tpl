@@ -13,7 +13,9 @@
                 <th>Presentacion</th>
                 <th>Requiere receta</th>
                 <th>Precio</th>
-                <th>Stock</th>
+                <th>Stock real</th>
+                <th>Reservado</th>
+                <th>Disponible</th>
                 <th>Imagen</th>
                 <th>Estado</th>
                 <th>
@@ -32,7 +34,9 @@
                 <td>{{prodpresentacion}}</td>
                 <td>{{prodrequiereceta}}</td>
                 <td>{{prodprecio}}</td>
-                <td>{{prodstock}}</td>
+                <td>{{stockReal}}</td>
+                <td>{{stockReservado}}</td>
+                <td>{{stockDisponible}}</td>
                 <td>{{prodimagen}}</td>
                 <td>{{prodest}}</td>
                 <td>

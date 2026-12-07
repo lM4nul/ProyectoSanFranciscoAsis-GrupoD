@@ -1,0 +1,91 @@
+.WWTable {
+  margin: 16px;
+  padding: 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.WWTable h2 {
+  margin: 0 0 12px 0;
+  font-size: 1.4rem;
+  color: #333;
+}
+
+.WWTable p {
+  margin: 8px 0;
+}
+
+.WWTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  background: #fff;
+  min-width: 600px;
+}
+
+.WWTable th,
+.WWTable td {
+  padding: 10px 12px;
+  border: 1px solid #d9d9d9;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.WWTable thead th {
+  background: #f3f5f7;
+  color: #222;
+  font-weight: 700;
+}
+
+.WWTable tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.WWTable tbody tr:hover {
+  background: #eef5ff;
+}
+
+.WWTable a {
+  color: #0a58ca;
+  text-decoration: none;
+}
+
+.WWTable a:hover {
+  text-decoration: underline;
+}
+
+.WWTable button,
+.WWTable .btn {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1px solid #1f5fbf;
+  background: #2f6fed;
+  color: #ffffff !important;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.WWTable button:hover,
+.WWTable .btn:hover {
+  background: #245ec7;
+}
+
+.WWTable button:disabled {
+  background: #9bb7e8;
+  border-color: #9bb7e8;
+  cursor: not-allowed;
+}
+
+.WWTable input[type="number"],
+.WWTable input[type="text"] {
+  padding: 6px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  color: #333;
+  background: #fff;
+}
