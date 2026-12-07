@@ -19,13 +19,18 @@
       "id": "Menu_Productos",
       "nav_url": "index.php?page=Mnt-Productos-ProductoList",
       "nav_label":"<i class=\"fas fa-tags\"></i>&nbsp;Productos"
+    },
+    {
+      "id":"Menu_PaymentCheckout",
+      "nav_url": "index.php?page=Mnt-Checkout-Catalogo",
+      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Catalogo de Compra"
     }
   ],
   "private": [
     {
       "id":"Menu_PaymentCheckout",
-      "nav_url": "index.php?page=Checkout_Checkout",
-      "nav_label": "Carretilla de Compra"
+      "nav_url": "index.php?page=Mnt-Checkout-Catalogo",
+      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Catalogo de Compra"
     }
   ]
 }

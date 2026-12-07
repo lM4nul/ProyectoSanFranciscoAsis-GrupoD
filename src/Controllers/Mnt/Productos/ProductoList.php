@@ -3,6 +3,7 @@
 namespace Controllers\Mnt\Productos;
 
 use Controllers\PublicController;
+use Dao\Store\Carretilla as CarretillaDao;
 use Dao\Store\Producto as ProductoDao;
 use Views\Renderer;
 
@@ -12,8 +13,24 @@ class ProductoList extends PublicController
 {
     public function run(): void
     {
+        $productos = ProductoDao::getAll();
+        $tmp = array();
+        foreach ($productos as $producto) {
+            $prodcod = intval($producto["prodcod"]);
+            $reservado = CarretillaDao::getReservedQty($prodcod);
+            $stockReal = intval($producto["prodstock"]);
+            $disponible = $stockReal - $reservado;
+            if ($disponible < 0) {
+                $disponible = 0;
+            }
+            $producto["stockReal"] = $stockReal;
+            $producto["stockReservado"] = $reservado;
+            $producto["stockDisponible"] = $disponible;
+            $tmp[] = $producto;
+        }
+
         $viewData = [
-            "productos" => ProductoDao::getAll()
+            "productos" => $tmp
         ];
         Renderer::render(
             PRODUCTO_LIST_VIEW,
