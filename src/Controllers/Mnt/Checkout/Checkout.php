@@ -4,8 +4,9 @@ namespace Controllers\Mnt\Checkout;
 
 use Controllers\PublicController;
 use Dao\Store\Carretilla as CarretillaDao;
-use Dao\Store\DetalleVenta as DetalleVentaDao;
-use Dao\Store\Venta as VentaDao;
+use Utilities\Context;
+use Utilities\PayPal\PayPalOrder;
+use Utilities\PayPal\PayPalRestApi;
 use Utilities\Security;
 use Utilities\Site;
 use Views\Renderer;
@@ -18,6 +19,7 @@ class Checkout extends PublicController
             Site::redirectToWithMsg("index.php?page=Sec_Login", "Debe iniciar sesión para confirmar la compra.");
             return;
         }
+
         $usercod = Security::getUserId();
         CarretillaDao::expireForUser($usercod);
 
@@ -56,19 +58,27 @@ class Checkout extends PublicController
 
         try {
             $conn = \Dao\Dao::getConn();
-            $conn->beginTransaction();
-
             CarretillaDao::expireForUser($usercod, $conn);
             $items = CarretillaDao::getByUser($usercod);
 
             if (count($items) === 0) {
-                $conn->rollBack();
                 Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "La carretilla está vacía o las reservas expiraron.");
                 return;
             }
 
-            $total = 0.0;
-            $lineas = array();
+            $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https" : "http";
+            $host = $_SERVER['HTTP_HOST'];
+            $baseDir = Context::getContextByKey("BASE_DIR");
+            $baseUrl = rtrim($protocol . "://" . $host . $baseDir, "/");
+
+            $returnUrl = $baseUrl . "/index.php?page=Mnt-Checkout-Accept";
+            $cancelUrl = $baseUrl . "/index.php?page=Mnt-Checkout-Error";
+
+            $PayPalOrder = new PayPalOrder(
+                "ORD-" . $usercod . "-" . time(),
+                $cancelUrl,
+                $returnUrl
+            );
 
             foreach ($items as $item) {
                 $prodcod = intval($item["prodcod"]);
@@ -77,7 +87,6 @@ class Checkout extends PublicController
 
                 $producto = CarretillaDao::getProductoForUpdate($prodcod, $conn);
                 if ($producto === false || $producto === null || $producto["prodest"] !== "ACT") {
-                    $conn->rollBack();
                     Site::redirectToWithMsg(
                         "index.php?page=Mnt-Checkout-Cart",
                         "El producto '" . $item["prodnombre"] . "' ya no está disponible."
@@ -87,10 +96,9 @@ class Checkout extends PublicController
 
                 $reservedTotal = CarretillaDao::getReservedQty($prodcod, $conn);
                 $stockReal = intval($producto["prodstock"]);
-                $disponible = $stockReal - $reservedTotal + $ctd; // disponible considerando la reserva propia
+                $disponible = $stockReal - $reservedTotal + $ctd;
 
                 if ($ctd > $disponible) {
-                    $conn->rollBack();
                     Site::redirectToWithMsg(
                         "index.php?page=Mnt-Checkout-Cart",
                         "No hay stock suficiente para '" . $producto["prodnombre"] . "'. Disponible: " . max(0, $disponible) . "."
@@ -98,72 +106,37 @@ class Checkout extends PublicController
                     return;
                 }
 
-                $subtotal = $ctd * $precio;
-                $total += $subtotal;
-                $lineas[] = array(
-                    "prodcod" => $prodcod,
-                    "nombre" => $producto["prodnombre"],
-                    "ctd" => $ctd,
-                    "precio" => $precio,
-                    "subtotal" => $subtotal
+                $PayPalOrder->addItem(
+                    $producto["prodnombre"],
+                    $producto["proddsc"] ?? $producto["prodnombre"],
+                    (string)$prodcod,
+                    $precio,
+                    0,
+                    $ctd,
+                    "PHYSICAL_GOODS"
                 );
             }
 
-            $ventacod = VentaDao::createVenta($usercod, $total, "Compra desde carretilla", null, $conn);
-            if ($ventacod <= 0) {
-                $conn->rollBack();
-                Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "No se pudo crear la orden.");
-                return;
-            }
+            $PayPalRestApi = new PayPalRestApi(
+                Context::getContextByKey("PAYPAL_CLIENT_ID"),
+                Context::getContextByKey("PAYPAL_CLIENT_SECRET")
+            );
+            $PayPalRestApi->getAccessToken();
+            $response = $PayPalRestApi->createOrder($PayPalOrder);
 
-            foreach ($lineas as $linea) {
-                DetalleVentaDao::addDetalle(
-                    $ventacod,
-                    $linea["prodcod"],
-                    $linea["nombre"],
-                    $linea["ctd"],
-                    $linea["precio"],
-                    $linea["subtotal"],
-                    $conn
-                );
-
-                $actualizado = CarretillaDao::decreaseStock($linea["prodcod"], $linea["ctd"], $conn);
-                if (!$actualizado) {
-                    $conn->rollBack();
-                    Site::redirectToWithMsg(
-                        "index.php?page=Mnt-Checkout-Cart",
-                        "No se pudo confirmar el stock para '" . $linea["nombre"] . "'. Intente nuevamente."
-                    );
-                    return;
+            $_SESSION["orderid"] = $response->id;
+            foreach ($response->links as $link) {
+                if ($link->rel == "approve") {
+                    Site::redirectTo($link->href);
+                    die();
                 }
             }
 
-            CarretillaDao::markConfirmedByUser($usercod, $conn);
-            // Limpia confirmados para mantener la carretilla limpia
-            self::clearConfirmed($usercod, $conn);
-
-            $conn->commit();
-            $_SESSION["checkout_last_ventacod"] = $ventacod;
-            Site::redirectTo("index.php?page=Mnt-Checkout-Accept");
+            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "No se recibió enlace de aprobación de PayPal.");
         } catch (\Throwable $ex) {
-            if (isset($conn) && $conn->inTransaction()) {
-                $conn->rollBack();
-            }
-            error_log($ex->getMessage());
-            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "Ocurrió un error al confirmar la compra.");
+            error_log("Error PayPal Checkout: " . $ex->getMessage());
+            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "Error al conectar con PayPal: " . $ex->getMessage());
         }
-    }
-
-    private static function clearConfirmed(int $usercod, &$conn = null): void
-    {
-        $sql = "DELETE FROM `carretilla` WHERE `usercod` = :usercod AND `crrest` = 'CNF';";
-        $params = ["usercod" => $usercod];
-        $activeConn = ($conn !== null) ? $conn : \Dao\Dao::getConn();
-        $stmt = $activeConn->prepare($sql);
-        foreach ($params as $key => $value) {
-            $stmt->bindValue(":" . $key, $value, \PDO::PARAM_INT);
-        }
-        $stmt->execute();
     }
 
     private function generarXsrfToken(): string
