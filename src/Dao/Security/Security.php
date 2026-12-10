@@ -2,24 +2,10 @@
 namespace Dao\Security;
 
 if (version_compare(phpversion(), '7.4.0', '<')) {
-        define('PASSWORD_ALGORITHM', 1);  //BCRYPT
+        define('PASSWORD_ALGORITHM', 1);
 } else {
-    define('PASSWORD_ALGORITHM', '2y');  //BCRYPT
+    define('PASSWORD_ALGORITHM', '2y');
 }
-/*
-usercod     varchar(20) PK
-useremail   varchar(80)
-username    varchar(80)
-userpswd    varchar(128)
-userfching  datetime
-userpswdest char(3)
-userpswdexp datetime
-userest     char(3)
-useractcod  varchar(128)
-userpswdchg varchar(128)
-usertipo    char(3)
-
- */
 
 use Exception;
 
@@ -45,7 +31,6 @@ class Security extends \Dao\Table
         }
 
         $newUser = self::_usuarioStruct();
-        //Tratamiento de la Contraseña
         $hashedPassword = self::_hashPassword($password);
 
         unset($newUser["usercod"]);
@@ -56,7 +41,7 @@ class Security extends \Dao\Table
         $newUser["username"] = $username;
         $newUser["userpswd"] = $hashedPassword;
         $newUser["userpswdest"] = Estados::ACTIVO;
-        $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);  //(3*30*24*60*60) (m d h mi s)
+        $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);
         $newUser["userest"] = $estado;
         $newUser["useractcod"] = hash("sha256", $email.time());
         $newUser["usertipo"] = UsuarioTipo::PUBLICO;
@@ -316,7 +301,6 @@ class Security extends \Dao\Table
         $conn = self::getConn();
         $conn->beginTransaction();
         try {
-            // Serializa las ediciones simultáneas, incluso si el usuario aún no tiene roles.
             $usuario = self::obtenerUnRegistro(
                 "SELECT usercod FROM usuario WHERE usercod = :usercod FOR UPDATE",
                 ["usercod" => $userCod],

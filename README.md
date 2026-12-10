@@ -9,7 +9,7 @@ Simple PHP MVC OOP es un framework básico y sencillo de MVC diseñado para PHP 
 2. Copiar y renombrar el archivo `renameTo_parameters.env` a `parameters.env` y configurar las variables de entorno.
 3. En el archivo `parameters.env` modificar la línea `BASE_DIR = ` por la ruta relativa de la carpeta de su proyecto en el servidor web.
     - Ejemplo en WAMP:
-        - `BASE_DIR = SimplePHP_MVC_OOP` si la ruta a la carpeta e su proyecto es `C:\wamp64\www\SimplePHP_MVC_OOP`
+        - `BASE_DIR = ProyectoSanFranciscoAsis-GrupoD` si la ruta a la carpeta e su proyecto es `C:\wamp64\www\ProyectoSanFranciscoAsis-GrupoD`
     - Ejemplo en XAMPP:
         - `BASE_DIR = mvc` si la ruta a la carpeta e su proyecto es `C:\xampp\htdocs\mvc`
         - `BASE_DIR = nw/mvc` si la ruta a la carpeta e su proyecto es `C:\xampp\htdocs\nv\mvc`
@@ -24,7 +24,7 @@ Simple PHP MVC OOP es un framework básico y sencillo de MVC diseñado para PHP 
 La estructura de directorios del framework es la siguiente:
 
 ```
-SimplePHP_MVC_OOP
+ProyectoSanFranciscoAsis-GrupoD
 ├── src
 │   ├── Controllers                         Carpeta que contiene los controladores de la aplicación.
 |   |   ├── IController.php                 Interfaz que deben implementar todos los controladores.
@@ -57,12 +57,17 @@ Después de instalar el esquema, cargar los roles y configurar `parameters.env`,
 abre PowerShell en la raíz del proyecto y ejecuta:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\configurar-admin.ps1
+$clave = Read-Host 'Contraseña de la cuenta administradora' -AsSecureString
+try {
+    $env:ADMIN_INITIAL_PASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
+    & C:\xampp\php\php.exe .\bootstrap-admin.php
+} finally {
+    Remove-Item Env:ADMIN_INITIAL_PASSWORD
+    $clave.Dispose()
+}
 ```
 
 El script solicita la contraseña sin mostrarla y crea la cuenta
 `jimmyferc10@gmail.com` con el rol `ADM`. Si ya existe, ingresa su contraseña
 actual. El script conserva esa contraseña y asigna el rol una sola vez.
 Cada instalación ejecuta este paso en su propia base de datos.
-Agrega `bootstrap-admin.php`, `configurar-admin.ps1` y esta documentación al
-commit para que otros equipos reciban la configuración al hacer pull.

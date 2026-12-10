@@ -4,15 +4,6 @@
   class ArrUtils
   {
 
-    /**
-     * Combina el arreglo de origen con el arreglo destino donde las llaves
-     * del destino coinciden con las llaves del origen.
-     *
-     * @param array $origin  Arreglo de Origen
-     * @param array $destiny Arreglo de Destino
-     *
-     * @return void
-     */
     public static function mergeArrayTo(&$origin, &$destiny)
     {
         if (is_array($origin) && is_array($destiny)) {
@@ -24,16 +15,6 @@
         }
     }
 
-    /**
-     * Combina el arreglo de origen con el arreglo destino donde las llaves
-     * del destino coinciden con las llaves del origen y agregando las 
-     * llaves no existentes a las de origen.
-     *
-     * @param array $origin  Arreglo de Origen
-     * @param array $destiny Arreglo de Destino
-     *
-     * @return void
-     */
     public static function mergeFullArrayTo(&$origin, &$destiny)
     {
         if (is_array($origin) && is_array($destiny)) {
@@ -43,18 +24,6 @@
         }
     }
 
-    /**
-     * From a key value array creates an array structure ideal
-     * for options structures in an html select input control
-     *
-     * @param array  $baseArray     key value array
-     * @param string $codeName      value of key
-     * @param string $textName      value of text key
-     * @param string $selectedName  value of selected key
-     * @param string $selectedValue value of selected option
-     *
-     * @return array
-     */
     public static function toOptionsArray($baseArray, $codeName, $textName, $selectedName, $selectedValue)
     {
         $tmpArray = array();
@@ -68,20 +37,6 @@
         return $tmpArray;
     }
 
-    /**
-     * Gets an option array from an object Array (Arrays of arrays assoc)
-     *
-     * @param [type] $baseArray     description
-     * @param [type] $codeName      description
-     * @param [type] $textName      description
-     * @param [type] $selectedName  description
-     * @param [type] $selectedValue description
-     * @param string $codeKey       description
-     * @param string $textKey       description
-     * @param string $selectedKey   description
-     *
-     * @return void
-     */
     public static function objectArrToOptionsArray(
         $baseArray,
         $codeName,

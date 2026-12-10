@@ -1,6 +1,4 @@
 <?php
-// Script para probar cambio de contraseña de un usuario existente
-// http://localhost/ProyectoSanFranciscoAsis-GrupoD/test_password.php
 
 require_once 'vendor/autoload.php';
 require_once 'src/Dao/Dao.php';
@@ -13,7 +11,6 @@ require_once 'src/Utilities/Validators.php';
 
 use Dao\Security\Security as SecurityDao;
 
-// Cargar configuración
 $configFile = __DIR__ . '/parameters.env';
 if (file_exists($configFile)) {
     $lines = file($configFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -31,7 +28,6 @@ $newPassword = $_GET['password'] ?? 'Inventario123@';
 echo "<h1>Prueba de Cambio de Contraseña</h1>";
 echo "<pre>";
 
-// Obtener usuario
 $usuario = SecurityDao::getUsuarioByEmail($email);
 
 if (!$usuario) {
@@ -47,7 +43,6 @@ echo "  Nombre: {$usuario['username']}\n";
 echo "  Estado: {$usuario['userest']}\n";
 echo "  Código: {$usuario['usercod']}\n\n";
 
-// Validar nueva contraseña
 if (!\Utilities\Validators::IsValidPassword($newPassword)) {
     echo "❌ La nueva contraseña no cumple con los requisitos:\n";
     echo "  " . \Utilities\Validators::GetPasswordRequirements() . "\n";
@@ -57,7 +52,6 @@ if (!\Utilities\Validators::IsValidPassword($newPassword)) {
 
 echo "✓ La contraseña cumple con los requisitos\n\n";
 
-// Actualizar contraseña
 echo "Actualizando contraseña...\n";
 $result = SecurityDao::updateUsuario(
     $usuario['usercod'],
@@ -70,7 +64,6 @@ $result = SecurityDao::updateUsuario(
 if ($result) {
     echo "✓ Contraseña actualizada exitosamente\n\n";
 
-    // Verificar que se puede loguear
     echo "Verificando login...\n";
     $usuarioActualizado = SecurityDao::getUsuarioByEmail($email);
     $verificacion = SecurityDao::verifyPassword($newPassword, $usuarioActualizado['userpswd']);

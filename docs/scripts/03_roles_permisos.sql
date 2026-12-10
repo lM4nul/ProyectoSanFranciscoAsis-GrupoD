@@ -1,13 +1,11 @@
 USE clinica;
 
--- Roles del sistema
 INSERT INTO `roles` (`rolescod`, `rolesdsc`, `rolesest`) VALUES
     ('ADM', 'Administrador', 'ACT'),
     ('INV', 'Encargado de inventario', 'ACT'),
     ('CONS', 'Consultor (solo lectura)', 'ACT')
 ON DUPLICATE KEY UPDATE `rolesdsc` = VALUES(`rolesdsc`), `rolesest` = 'ACT';
 
--- Funciones: MNU = menu, CTR = controlador, FNC = accion
 INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
     ('Menu_PaymentCheckout', 'Catalogo y compras', 'ACT', 'MNU'),
     ('Menu_Productos', 'Productos', 'ACT', 'MNU'),
@@ -30,7 +28,6 @@ INSERT INTO `funciones` (`fncod`, `fndsc`, `fnest`, `fntyp`) VALUES
     ('ROL_EDIT', 'Modificar roles y permisos', 'ACT', 'FNC')
 ON DUPLICATE KEY UPDATE `fndsc` = VALUES(`fndsc`), `fnest` = 'ACT', `fntyp` = VALUES(`fntyp`);
 
--- Administrador: ve y edita todo
 INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('ADM', 'Menu_PaymentCheckout', 'ACT'),
     ('ADM', 'Menu_Productos', 'ACT'),
@@ -53,7 +50,6 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('ADM', 'ROL_EDIT', 'ACT')
 ON DUPLICATE KEY UPDATE `fnrolest` = 'ACT';
 
--- Inventario: catalogo, productos y categorias (puede editar)
 INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('INV', 'Menu_PaymentCheckout', 'ACT'),
     ('INV', 'Menu_Productos', 'ACT'),
@@ -65,7 +61,6 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('INV', 'INV_EDIT', 'ACT')
 ON DUPLICATE KEY UPDATE `fnrolest` = 'ACT';
 
--- Consultor: ve todo, sin formularios ni acciones de escritura
 INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('CONS', 'Menu_PaymentCheckout', 'ACT'),
     ('CONS', 'Menu_Productos', 'ACT'),
@@ -80,12 +75,10 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('CONS', 'Controllers\\Rpts\\Ventas', 'ACT')
 ON DUPLICATE KEY UPDATE `fnrolest` = 'ACT';
 
--- Usuario inicial como administrador
 INSERT INTO `roles_usuarios` (`usercod`, `rolescod`, `roleuserest`, `roleuserfch`)
 VALUES (2, 'ADM', 'ACT', NOW())
 ON DUPLICATE KEY UPDATE `roleuserest` = 'ACT';
 
--- Normalizar barras invertidas: algunos clientes MySQL guardan '\\' como dos caracteres
 SET FOREIGN_KEY_CHECKS = 0;
 UPDATE `funciones` SET `fncod` = REPLACE(`fncod`, CHAR(92,92), CHAR(92)) WHERE `fntyp` = 'CTR';
 UPDATE `funciones_roles` SET `fncod` = REPLACE(`fncod`, CHAR(92,92), CHAR(92)) WHERE `fncod` LIKE 'Controllers%';

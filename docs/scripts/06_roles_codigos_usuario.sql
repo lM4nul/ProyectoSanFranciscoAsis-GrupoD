@@ -1,6 +1,5 @@
 USE clinica;
 
--- Ejecutar después de convertir usuario.usercod a CODUSU-XXXX.
 DROP PROCEDURE IF EXISTS migrar_codigos_roles_usuario;
 DELIMITER //
 CREATE PROCEDURE migrar_codigos_roles_usuario()
@@ -33,8 +32,6 @@ BEGIN
     EXECUTE ddl_roles;
     DEALLOCATE PREPARE ddl_roles;
 
-    -- Solo migrar códigos numéricos con una cuenta identificable. El 0 no
-    -- identifica una cuenta y se conserva para revisar las asignaciones previas.
     UPDATE roles_usuarios r
     INNER JOIN usuario u
         ON r.usercod = TRIM(LEADING '0' FROM SUBSTRING(u.usercod, 8))

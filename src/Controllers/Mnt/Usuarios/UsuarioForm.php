@@ -25,11 +25,6 @@ class UsuarioForm extends PrivateController
     private $error = "";
     private $passwordError = "";
 
-    /**
-     * Este formulario es solo para el administrador.
-     * Cualquier usuario creado aquí puede recibir roles importantes (ADM, INV, CONS).
-     * El registro público (Register) solo crea clientes sin roles.
-     */
 
     public function run(): void
     {
@@ -144,12 +139,10 @@ class UsuarioForm extends PrivateController
             $row = SecurityDao::getUsuarioByEmail($this->useremail);
             $this->usercod = $row["usercod"];
         } else {
-            // Validar que usercod sea válido antes de actualizar
             if (!preg_match('/^CODUSU-[0-9]{4,13}$/D', $this->usercod)) {
                 $this->fail("Código de usuario inválido", true);
                 return false;
             }
-            // Verificar que el usuario existe
             $existing = SecurityDao::getUsuarioByCod($this->usercod);
             if (!$existing) {
                 $this->fail("El usuario no existe", true);
@@ -168,8 +161,6 @@ class UsuarioForm extends PrivateController
             }
         }
 
-        // Restricción de roles: solo un usuario con rol ADM puede asignar roles importantes (ADM, INV, CONS)
-        // El registro público (Register) solo crea clientes sin roles importantes
         $currentUserId = \Utilities\Security::getUserId();
         $currentUserRoles = SecurityDao::getRolesByUsuario($currentUserId);
         $currentRoleCodes = array_column($currentUserRoles, 'rolescod');

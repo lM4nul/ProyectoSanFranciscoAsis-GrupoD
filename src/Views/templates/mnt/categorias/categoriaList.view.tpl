@@ -1,15 +1,16 @@
 <section class="WWTable">
-    <section class="depth-1">
-        <h2>Categorias</h2>
+    <section class="depth-1 inventory-list-header">
+        <h2>Categorías</h2>
+        {{if canEdit}}
+        <a class="btn btn-nuevo" href="index.php?page=Mnt-Categorias-CategoriaForm&mode=INS">Nueva categoría</a>
+        {{endif canEdit}}
     </section>
     <table>
         <thead>
             <tr>
                 <th>Codigo de la categoria</th>
                 <th>Nombre de la categoria</th>
-                <th>
-                    {{if canEdit}}<a class="btn btn-nuevo" href="index.php?page=Mnt-Categorias-CategoriaForm&mode=INS">Nueva categoría</a>{{endif canEdit}}
-                </th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
         <tbody>
