@@ -8,7 +8,7 @@
                 <th>Codigo de la categoria</th>
                 <th>Nombre de la categoria</th>
                 <th>
-                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=INS">Nuevo</a>
+                    {{if canEdit}}<a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=INS">Nuevo</a>{{endif canEdit}}
                 </th>
             </tr>
         </thead>
@@ -18,9 +18,10 @@
                 <td>{{catcod}}</td>
                 <td>{{catnombre}}</td>
                 <td>
-                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DSP&catcod={{catcod}}">Ver</a><br/>
+                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DSP&catcod={{catcod}}">Ver</a>
+                    {{if canEdit}}<br/>
                     <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=UPD&catcod={{catcod}}">Editar</a><br/>
-                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DEL&catcod={{catcod}}">Eliminar</a><br/>
+                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DEL&catcod={{catcod}}">Eliminar</a>{{endif canEdit}}
                 </td>
             </tr>
             {{endfor categorias}}

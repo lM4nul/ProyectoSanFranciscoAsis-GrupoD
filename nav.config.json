@@ -5,32 +5,52 @@
       "nav_url": "index.php?page=Sec_Login",
       "nav_label":"<i class=\"fas fa-sign-in-alt\"></i>&nbsp;Iniciar Sesión"
     },
-     {
+    {
       "id": "Menu_SignUp",
       "nav_url": "index.php?page=Sec_Register",
-      "nav_label":"<i class=\"fas fa-sign-in-alt\"></i>&nbsp;Crear Cuenta"
-    },
-    {
-      "id": "Menu_Categorias",
-      "nav_url": "index.php?page=Mnt-Categorias-CategoriaList",
-      "nav_label":"<i class=\"fas fa-tags\"></i>&nbsp;Categorías"
-    },
-    {
-      "id": "Menu_Productos",
-      "nav_url": "index.php?page=Mnt-Productos-ProductoList",
-      "nav_label":"<i class=\"fas fa-tags\"></i>&nbsp;Productos"
+      "nav_label":"<i class=\"fas fa-user-plus\"></i>&nbsp;Crear Cuenta"
     },
     {
       "id":"Menu_PaymentCheckout",
       "nav_url": "index.php?page=Mnt-Checkout-Catalogo",
-      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Catalogo de Compra"
+      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Catálogo"
     }
   ],
   "private": [
     {
       "id":"Menu_PaymentCheckout",
       "nav_url": "index.php?page=Mnt-Checkout-Catalogo",
-      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Catalogo de Compra"
+      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Catálogo"
+    },
+    {
+      "id":"Menu_Carretilla",
+      "nav_url": "index.php?page=Mnt-Checkout-Cart",
+      "nav_label": "<i class=\"fas fa-shopping-cart\"></i>&nbsp;Carretilla"
+    },
+    {
+      "id":"Menu_Productos",
+      "nav_url": "index.php?page=Mnt-Productos-ProductoList",
+      "nav_label": "<i class=\"fas fa-pills\"></i>&nbsp;Productos"
+    },
+    {
+      "id":"Menu_Categorias",
+      "nav_url": "index.php?page=Mnt-Categorias-CategoriaList",
+      "nav_label": "<i class=\"fas fa-tags\"></i>&nbsp;Categorías"
+    },
+    {
+      "id":"Menu_Usuarios",
+      "nav_url": "index.php?page=Mnt-Usuarios-UsuarioList",
+      "nav_label": "<i class=\"fas fa-users\"></i>&nbsp;Usuarios"
+    },
+    {
+      "id":"Menu_Roles",
+      "nav_url": "index.php?page=Mnt-Roles-RolList",
+      "nav_label": "<i class=\"fas fa-user-shield\"></i>&nbsp;Roles"
+    },
+    {
+      "id":"Menu_Reportes",
+      "nav_url": "index.php?page=Rpts-Ventas",
+      "nav_label": "<i class=\"fas fa-chart-bar\"></i>&nbsp;Reportería"
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 namespace Controllers\Mnt\Productos;
 
-use Controllers\PublicController;
+use Controllers\PrivateController;
 use Views\Renderer;
 use Utilities\Site;
 use Utilities\Validators;
@@ -13,7 +13,7 @@ const PRODUCTO_FORM_VIEW = "mnt/productos/productoForm";
 const PRODUCTO_FORM_XSF_SEED = "85a0ed52-52c6-45b0-b641-b57a6262ddb6";
 const PRODUCTO_LIST_URL = "index.php?page=Mnt-Productos-ProductoList";
 
-class ProductoForm extends PublicController
+class ProductoForm extends PrivateController
 {
     private $viewData = [];
 
