@@ -25,6 +25,9 @@ class RolForm extends PrivateController
     {
         $this->getQueryParams();
         if ($this->isPostBack()) {
+            if (!$this->isFeatureAutorized("ROL_EDIT")) {
+                throw new \Controllers\PrivateNoAuthException();
+            }
             $this->getPostBody();
             if ($this->validate() && $this->save()) {
                 return;
@@ -57,7 +60,7 @@ class RolForm extends PrivateController
             return;
         }
         $this->rolescod = $this->xss($_GET["rolescod"] ?? "");
-        $roles = SecurityDao::getAllRoles();
+        $roles = SecurityDao::getAllRoles(true);
         $encontrado = false;
         foreach ($roles as $rol) {
             if ($rol["rolescod"] === $this->rolescod) {
@@ -166,6 +169,8 @@ class RolForm extends PrivateController
 
     private function prepareViewData(): array
     {
+        $soloLectura = $this->mode === "DSP" || !$this->isFeatureAutorized("ROL_EDIT");
+        $titulos = array("INS" => "Nuevo rol", "UPD" => "Editar rol", "DSP" => "Detalle del rol");
         $estados = array();
         foreach (array("ACT" => "Activo", "INA" => "Inactivo") as $cod => $dsc) {
             $estados[] = array(
@@ -175,25 +180,32 @@ class RolForm extends PrivateController
             );
         }
 
-        $funciones = array();
+        $tipos = array("CTR" => "Acceso a pantallas", "FNC" => "Acciones", "MNU" => "Menú");
+        $grupos = array();
         foreach (SecurityDao::getAllFunciones() as $funcion) {
-            $funciones[] = array(
-                "fncod" => $funcion["fncod"],
-                "fndsc" => $funcion["fndsc"],
-                "fntyp" => $funcion["fntyp"],
+            $tipo = $funcion["fntyp"];
+            if (!isset($grupos[$tipo])) {
+                $grupos[$tipo] = array("nombre" => $tipos[$tipo] ?? $this->xss($tipo), "funciones" => array());
+            }
+            $grupos[$tipo]["funciones"][] = array(
+                "fncod" => $this->xss($funcion["fncod"]),
+                "fndsc" => $this->xss($funcion["fndsc"] ?? ""),
                 "checkedAttr" => in_array($funcion["fncod"], $this->funcionesSeleccionadas, true) ? "checked" : ""
             );
         }
         return array(
             "mode" => $this->mode,
+            "titulo" => $titulos[$this->mode] ?? "Rol",
+            "esNuevo" => $this->mode === "INS",
+            "soloLectura" => $soloLectura,
             "rolescod" => $this->rolescod,
             "rolesdsc" => $this->rolesdsc,
             "rolesest" => $this->rolesest,
             "estados" => $estados,
-            "funciones" => $funciones,
+            "grupos" => array_values($grupos),
+            "hayFunciones" => !empty($grupos),
             "error" => $this->error,
-            "canEdit" => $this->isFeatureAutorized("ROL_EDIT"),
-            "showGuardar" => $this->mode !== "DSP" && $this->isFeatureAutorized("ROL_EDIT"),
+            "showGuardar" => !$soloLectura,
             "xsftoken" => hash("sha256", ROL_FORM_XSF_SEED . session_id())
         );
     }

@@ -13,7 +13,7 @@ class RolList extends PrivateController
     public function run(): void
     {
         $tmp = array();
-        foreach (SecurityDao::getAllRoles() as $rol) {
+        foreach (SecurityDao::getAllRoles(true) as $rol) {
             $tmp[] = array(
                 "rolescod" => $rol["rolescod"],
                 "rolesdsc" => $rol["rolesdsc"],
