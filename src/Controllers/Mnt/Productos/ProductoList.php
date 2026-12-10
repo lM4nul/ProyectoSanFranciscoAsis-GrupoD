@@ -2,14 +2,14 @@
 
 namespace Controllers\Mnt\Productos;
 
-use Controllers\PublicController;
+use Controllers\PrivateController;
 use Dao\Store\Carretilla as CarretillaDao;
 use Dao\Store\Producto as ProductoDao;
 use Views\Renderer;
 
 
 const PRODUCTO_LIST_VIEW = "mnt/productos/productoList";
-class ProductoList extends PublicController
+class ProductoList extends PrivateController
 {
     public function run(): void
     {
@@ -30,7 +30,8 @@ class ProductoList extends PublicController
         }
 
         $viewData = [
-            "productos" => $tmp
+            "productos" => $tmp,
+            "canEdit" => $this->isFeatureAutorized("INV_EDIT")
         ];
         Renderer::render(
             PRODUCTO_LIST_VIEW,

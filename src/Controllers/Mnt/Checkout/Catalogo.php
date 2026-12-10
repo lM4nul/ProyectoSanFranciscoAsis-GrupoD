@@ -3,6 +3,7 @@
 namespace Controllers\Mnt\Checkout;
 
 use Controllers\PublicController;
+use Dao\Security\Security as SecurityDao;
 use Dao\Store\Carretilla as CarretillaDao;
 use Dao\Store\Producto as ProductoDao;
 use Views\Renderer;
@@ -13,6 +14,12 @@ class Catalogo extends PublicController
     {
         $usercod = \Utilities\Security::getUserId();
         $isLogged = \Utilities\Security::isLogged();
+
+        // Determinar si el usuario tiene rol INV (solo ver, no agregar al carrito)
+        $isInventario = false;
+        if ($isLogged && $usercod > 0) {
+            $isInventario = SecurityDao::isUsuarioInRol($usercod, "INV");
+        }
 
         if ($isLogged) {
             CarretillaDao::expireForUser($usercod);
@@ -33,7 +40,8 @@ class Catalogo extends PublicController
             $producto["reservado"] = $reservado;
             $producto["disponible"] = $disponible;
             $producto["hayStock"] = $disponible > 0;
-            $producto["canAdd"] = $disponible > 0 && $isLogged;
+            // INV solo ve información, no puede agregar al carrito
+            $producto["canAdd"] = $disponible > 0 && $isLogged && !$isInventario;
             $producto["loginToBuy"] = $disponible > 0 && !$isLogged;
             $producto["requiereReceta"] = intval($producto["prodrequiereceta"]) === 1;
             $producto["requiereRecetaTxt"] = $producto["requiereReceta"] ? "Sí" : "No";
@@ -47,6 +55,7 @@ class Catalogo extends PublicController
         $viewData["xsftoken"] = $this->generarXsrfToken();
         $viewData["isLogged"] = $isLogged;
         $viewData["showLoginMsg"] = !$isLogged;
+        $viewData["showAgregarColumna"] = !$isInventario;
         \Utilities\Site::addLink("public/css/productos.css");
         Renderer::render("mnt/checkout/catalogo", $viewData);
     }

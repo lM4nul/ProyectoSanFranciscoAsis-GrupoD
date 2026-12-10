@@ -19,7 +19,7 @@
                 <th>Imagen</th>
                 <th>Estado</th>
                 <th>
-                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=INS">Nuevo</a>
+                    {{if canEdit}}<a href="index.php?page=Mnt-Productos-ProductoForm&mode=INS">Nuevo</a>{{endif canEdit}}
                 </th>
             </tr>
         </thead>
@@ -40,9 +40,10 @@
                 <td>{{prodimagen}}</td>
                 <td>{{prodest}}</td>
                 <td>
-                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DSP&prodcod={{prodcod}}">Ver</a><br/>
+                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DSP&prodcod={{prodcod}}">Ver</a>
+                    {{if canEdit}}<br/>
                     <a href="index.php?page=Mnt-Productos-ProductoForm&mode=UPD&prodcod={{prodcod}}">Editar</a><br/>
-                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DEL&prodcod={{prodcod}}">Eliminar</a><br/>
+                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DEL&prodcod={{prodcod}}">Eliminar</a>{{endif canEdit}}
                 </td>
             </tr>
             {{endfor productos}}
