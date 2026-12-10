@@ -15,7 +15,9 @@
                 <th>Precio</th>
                 <th>Disponible</th>
                 <th>Requiere receta</th>
+                {{if showAgregarColumna}}
                 <th>Agregar a carretilla</th>
+                {{endif showAgregarColumna}}
             </tr>
         </thead>
         <tbody>
@@ -28,6 +30,7 @@
                 <td>{{prodprecio}}</td>
                 <td>{{disponible}}</td>
                 <td>{{requiereRecetaTxt}}</td>
+                {{if showAgregarColumna}}
                 <td>
                     {{if canAdd}}
                     <form action="index.php?page=Mnt-Checkout-CartAdd" method="post">
@@ -44,6 +47,7 @@
                     <span>Sin stock</span>
                     {{endifnot hayStock}}
                 </td>
+                {{endif showAgregarColumna}}
             </tr>
             {{endfor productos}}
             {{endif hasProductos}}

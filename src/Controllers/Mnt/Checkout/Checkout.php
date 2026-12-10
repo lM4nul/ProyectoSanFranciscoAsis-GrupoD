@@ -68,8 +68,8 @@ class Checkout extends PublicController
 
             $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https" : "http";
             $host = $_SERVER['HTTP_HOST'];
-            $baseDir = Context::getContextByKey("BASE_DIR");
-            $baseUrl = rtrim($protocol . "://" . $host . $baseDir, "/");
+            $baseDir = str_replace("\\", "/", Context::getContextByKey("BASE_DIR"));
+            $baseUrl = rtrim($protocol . "://" . $host . "/" . ltrim($baseDir, "/"), "/");
 
             $returnUrl = $baseUrl . "/index.php?page=Mnt-Checkout-Accept";
             $cancelUrl = $baseUrl . "/index.php?page=Mnt-Checkout-Error";
@@ -123,6 +123,16 @@ class Checkout extends PublicController
             );
             $PayPalRestApi->getAccessToken();
             $response = $PayPalRestApi->createOrder($PayPalOrder);
+
+            if (!isset($response->id, $response->links)) {
+                $detail = $response->details[0]->description ?? ($response->message ?? "Respuesta inválida de PayPal");
+                error_log("PayPal createOrder rechazó la orden: " . json_encode($response));
+                Site::redirectToWithMsg(
+                    "index.php?page=Mnt-Checkout-Checkout",
+                    "PayPal rechazó la orden: " . $detail
+                );
+                return;
+            }
 
             $_SESSION["orderid"] = $response->id;
             foreach ($response->links as $link) {

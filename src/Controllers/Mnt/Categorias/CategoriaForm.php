@@ -2,7 +2,7 @@
 
 namespace Controllers\Mnt\Categorias;
 
-use Controllers\PublicController;
+use Controllers\PrivateController;
 use Views\Renderer;
 use Utilities\Site;
 use Utilities\Validators;
@@ -12,7 +12,7 @@ const CATEGORIA_FORM_VIEW = "mnt/categorias/categoriaForm";
 const CATEGORIA_FORM_XSF_SEED = "3f7b1c94-2d58-4a6e-9c11-6b0e4f8a2d77";
 const CATEGORIA_LIST_URL = "index.php?page=Mnt-Categorias-CategoriaList";
 
-class CategoriaForm extends PublicController
+class CategoriaForm extends PrivateController
 {
     private $viewData = [];
 

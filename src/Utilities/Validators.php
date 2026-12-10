@@ -18,6 +18,10 @@ class Validators {
         return preg_match("/^(?=.*\d)(?=.*[A-Z])(?=.*[a-z])(?=.*[^\w\d\s:])([^\s]){8,32}$/", $valor) && true;
     }
 
+    static public function GetPasswordRequirements(){
+        return "La contraseña debe tener: mínimo 8 caracteres, 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial (ej: !@#$%^&*)";
+    }
+
     private function __construct()
     {
         

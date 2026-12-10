@@ -27,27 +27,15 @@ class Security extends \Dao\Table
 {
     static public function getUsuarios($filter = "", $page = -1, $items = 0)
     {
-        $sqlstr = "";
-        if ($filter == "" && $page == -1 && $items == 0) {
-            $sqlstr = "SELECT * FROM usuario;";
-        } else {
-            //TODO: Terminar consultas FACET
-            if ($page = -1 and $items = 0) {
-                $sqlstr = sprintf("SELECT * FROM usuarios %s;", $filter);
-            } else {
-                $offset = ($page -1 * $items);
-                $sqlstr = sprintf(
-                    "SELECT * FROM usuarios %s limit %d, %d;",
-                    $filter,
-                    $offset,
-                    $items
-                );
-            }
+        $sqlstr = "SELECT * FROM usuario";
+        if ($filter !== "") {
+            $sqlstr .= " WHERE " . $filter;
         }
+        $sqlstr .= " ORDER BY usercod;";
         return self::obtenerRegistros($sqlstr, array());
     }
 
-    static public function newUsuario($email, $password)
+    static public function newUsuario($email, $password, $username = "John Doe", $estado = Estados::ACTIVO)
     {
         if (!\Utilities\Validators::IsValidEmail($email)) {
             throw new Exception("Correo no es válido");
@@ -65,11 +53,11 @@ class Security extends \Dao\Table
         unset($newUser["userpswdchg"]);
 
         $newUser["useremail"] = $email;
-        $newUser["username"] = "John Doe";
+        $newUser["username"] = $username;
         $newUser["userpswd"] = $hashedPassword;
         $newUser["userpswdest"] = Estados::ACTIVO;
         $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);  //(3*30*24*60*60) (m d h mi s)
-        $newUser["userest"] = Estados::ACTIVO;
+        $newUser["userest"] = $estado;
         $newUser["useractcod"] = hash("sha256", $email.time());
         $newUser["usertipo"] = UsuarioTipo::PUBLICO;
 
@@ -160,7 +148,10 @@ class Security extends \Dao\Table
     {
         $sqlstr = "select * from
         funciones_roles a inner join roles_usuarios b on a.rolescod = b.rolescod
-        where a.fnrolest = 'ACT' and b.roleuserest='ACT' and b.usercod=:usercod
+        inner join roles c on c.rolescod = b.rolescod
+        inner join funciones d on d.fncod = a.fncod
+        where a.fnrolest = 'ACT' and b.roleuserest='ACT' and c.rolesest='ACT'
+        and d.fnest='ACT' and b.usercod=:usercod
         and a.fncod=:fncod limit 1;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
@@ -198,7 +189,8 @@ class Security extends \Dao\Table
     {
         $sqlstr = "select * from roles a inner join
         roles_usuarios b on a.rolescod = b.rolescod where a.rolesest = 'ACT'
-        and b.usercod=:usercod and a.rolescod=:rolescod limit 1;";
+        and b.roleuserest='ACT' and b.usercod=:usercod
+        and a.rolescod=:rolescod limit 1;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
             array(
@@ -213,7 +205,7 @@ class Security extends \Dao\Table
     {
         $sqlstr = "select * from roles a inner join
         roles_usuarios b on a.rolescod = b.rolescod where a.rolesest = 'ACT'
-        and b.usercod=:usercod;";
+        and b.roleuserest = 'ACT' and b.usercod=:usercod;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
             array(
@@ -235,20 +227,162 @@ class Security extends \Dao\Table
 
     static public function removeFeatureFromRol($fncod, $rolescod)
     {
-        $sqldel = "UPDATE funciones_roles set roleuserest='INA'
+        $sqldel = "UPDATE funciones_roles set fnrolest='INA'
         where fncod=:fncod and rolescod=:rolescod;";
         return self::executeNonQuery(
             $sqldel,
             array("fncod" => $fncod, "rolescod" => $rolescod)
         );
     }
-    static public function getUnAssignedFeatures($rolescod)
+
+    static public function getAllRoles()
     {
-        
+        return self::obtenerRegistros(
+            "SELECT * FROM roles WHERE rolesest = 'ACT' ORDER BY rolescod;",
+            array()
+        );
     }
+
+    static public function getUsuariosByRol($rolescod)
+    {
+        return self::obtenerRegistros(
+            "SELECT u.`usercod`, u.`useremail`, u.`username` FROM roles_usuarios a
+             INNER JOIN usuario u ON u.usercod = a.usercod
+             WHERE a.rolescod = :rolescod AND a.roleuserest = 'ACT'
+             ORDER BY u.usercod;",
+            array("rolescod" => $rolescod)
+        );
+    }
+
+    static public function getAllFunciones($fntyp = "")
+    {
+        $sqlstr = "SELECT * FROM funciones WHERE fnest = 'ACT'";
+        $params = array();
+        if ($fntyp !== "") {
+            $sqlstr .= " AND fntyp = :fntyp";
+            $params["fntyp"] = $fntyp;
+        }
+        $sqlstr .= " ORDER BY fntyp, fncod;";
+        return self::obtenerRegistros($sqlstr, $params);
+    }
+
+    static public function getFuncionesByRol($rolescod)
+    {
+        return self::obtenerRegistros(
+            "SELECT a.`fncod`, b.`fndsc`, b.`fntyp` FROM funciones_roles a
+             INNER JOIN funciones b ON b.fncod = a.fncod
+             WHERE a.rolescod = :rolescod AND a.fnrolest = 'ACT'
+             ORDER BY b.fntyp, a.fncod;",
+            array("rolescod" => $rolescod)
+        );
+    }
+
+    static public function addRolToUser($userCod, $rolescod)
+    {
+        return self::executeNonQuery(
+            "INSERT INTO roles_usuarios (usercod, rolescod, roleuserest, roleuserfch)
+             VALUES (:usercod, :rolescod, 'ACT', NOW())
+             ON DUPLICATE KEY UPDATE roleuserest = 'ACT';",
+            array("usercod" => $userCod, "rolescod" => $rolescod)
+        );
+    }
+
+    static public function setRolesToUser($userCod, array $rolescod)
+    {
+        self::executeNonQuery(
+            "UPDATE roles_usuarios SET roleuserest = 'INA' WHERE usercod = :usercod;",
+            array("usercod" => $userCod)
+        );
+        foreach ($rolescod as $rol) {
+            self::addRolToUser($userCod, $rol);
+        }
+        return true;
+    }
+
+    static public function addFeatureToRol($fncod, $rolescod)
+    {
+        return self::executeNonQuery(
+            "INSERT INTO funciones_roles (rolescod, fncod, fnrolest)
+             VALUES (:rolescod, :fncod, 'ACT')
+             ON DUPLICATE KEY UPDATE fnrolest = 'ACT';",
+            array("fncod" => $fncod, "rolescod" => $rolescod)
+        );
+    }
+
+    static public function setFuncionesToRol($rolescod, array $fncod)
+    {
+        self::executeNonQuery(
+            "UPDATE funciones_roles SET fnrolest = 'INA' WHERE rolescod = :rolescod;",
+            array("rolescod" => $rolescod)
+        );
+        foreach ($fncod as $funcion) {
+            self::addFeatureToRol($funcion, $rolescod);
+        }
+        return true;
+    }
+
     static public function getUnAssignedRoles($userCod)
     {
+        return self::obtenerRegistros(
+            "SELECT a.* FROM roles a
+             LEFT JOIN roles_usuarios b
+                ON b.rolescod = a.rolescod AND b.usercod = :usercod AND b.roleuserest = 'ACT'
+             WHERE a.rolesest = 'ACT' AND b.rolescod IS NULL;",
+            array("usercod" => $userCod)
+        );
+    }
 
+    static public function getUnAssignedFeatures($rolescod)
+    {
+        return self::obtenerRegistros(
+            "SELECT a.* FROM funciones a
+             LEFT JOIN funciones_roles b
+                ON b.fncod = a.fncod AND b.rolescod = :rolescod AND b.fnrolest = 'ACT'
+             WHERE a.fnest = 'ACT' AND b.fncod IS NULL;",
+            array("rolescod" => $rolescod)
+        );
+    }
+
+    static public function getUsuarioByCod($userCod)
+    {
+        return self::obtenerUnRegistro(
+            "SELECT * FROM usuario WHERE usercod = :usercod;",
+            array("usercod" => $userCod)
+        );
+    }
+
+    static public function emailExists($email, $excludeCod = 0)
+    {
+        $resultados = self::obtenerRegistros(
+            "SELECT usercod FROM usuario WHERE useremail = :useremail AND usercod <> :usercod;",
+            array("useremail" => $email, "usercod" => $excludeCod)
+        );
+        return count($resultados) > 0;
+    }
+
+    static public function updateUsuario($userCod, $email, $username, $estado, $password = "")
+    {
+        $params = array(
+            "usercod" => $userCod,
+            "useremail" => $email,
+            "username" => $username,
+            "userest" => $estado
+        );
+        $sqlstr = "UPDATE usuario SET useremail = :useremail, username = :username, userest = :userest";
+        if ($password !== "") {
+            $sqlstr .= ", userpswd = :userpswd";
+            $params["userpswd"] = self::_hashPassword($password);
+        }
+        $sqlstr .= " WHERE usercod = :usercod;";
+        return self::executeNonQuery($sqlstr, $params);
+    }
+
+    static public function updateRol($rolescod, $rolesdsc, $rolesest)
+    {
+        return self::executeNonQuery(
+            "UPDATE roles SET rolesdsc = :rolesdsc, rolesest = :rolesest WHERE rolescod = :rolescod;",
+            array("rolescod" => $rolescod, "rolesdsc" => $rolesdsc, "rolesest" => $rolesest)
+        );
     }
     private function __construct()
     {
