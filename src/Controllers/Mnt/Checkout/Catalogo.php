@@ -15,9 +15,8 @@ class Catalogo extends PublicController
         $usercod = \Utilities\Security::getUserId();
         $isLogged = \Utilities\Security::isLogged();
 
-        // Determinar si el usuario tiene rol INV (solo ver, no agregar al carrito)
         $isInventario = false;
-        if ($isLogged && $usercod > 0) {
+        if ($isLogged) {
             $isInventario = SecurityDao::isUsuarioInRol($usercod, "INV");
         }
 
@@ -31,7 +30,7 @@ class Catalogo extends PublicController
             if (isset($producto["prodest"]) && $producto["prodest"] !== "ACT") {
                 continue;
             }
-            $prodcod = intval($producto["prodcod"]);
+            $prodcod = (string) $producto["prodcod"];
             $reservado = CarretillaDao::getReservedQty($prodcod);
             $disponible = intval($producto["prodstock"]) - $reservado;
             if ($disponible < 0) {
@@ -40,7 +39,6 @@ class Catalogo extends PublicController
             $producto["reservado"] = $reservado;
             $producto["disponible"] = $disponible;
             $producto["hayStock"] = $disponible > 0;
-            // INV solo ve información, no puede agregar al carrito
             $producto["canAdd"] = $disponible > 0 && $isLogged && !$isInventario;
             $producto["loginToBuy"] = $disponible > 0 && !$isLogged;
             $producto["requiereReceta"] = intval($producto["prodrequiereceta"]) === 1;
@@ -56,6 +54,7 @@ class Catalogo extends PublicController
         $viewData["isLogged"] = $isLogged;
         $viewData["showLoginMsg"] = !$isLogged;
         $viewData["showAgregarColumna"] = !$isInventario;
+        $viewData["columnasCatalogo"] = $isInventario ? 6 : 7;
         \Utilities\Site::addLink("public/css/productos.css");
         Renderer::render("mnt/checkout/catalogo", $viewData);
     }

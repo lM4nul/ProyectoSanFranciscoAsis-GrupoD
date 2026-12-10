@@ -28,10 +28,10 @@ class CartUpdate extends PublicController
         }
 
         $usercod = Security::getUserId();
-        $prodcod = intval($_POST["prodcod"] ?? 0);
+        $prodcod = (string) ($_POST["prodcod"] ?? "");
         $ctd = intval($_POST["crrctd"] ?? 0);
 
-        if ($prodcod <= 0) {
+        if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod)) {
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Producto inválido.");
             return;
         }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{SITE_TITLE}}</title>
+  <title>San Francisco de Asís</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{BASE_DIR}}/public/css/appstyle.css" />
@@ -16,7 +16,7 @@
     <script src="{{~BASE_DIR}}/{{this}}"></script>
   {{endfor BeginScripts}}
   <link rel="stylesheet" href="{{BASE_DIR}}/public/css/pharmacy.css" />
-  <link rel="icon" type="image/png" href="{{BASE_DIR}}/public/imgs/clinica.png" />
+  <link rel="icon" type="image/png" href="{{BASE_DIR}}/public/imgs/san-francisco-de-asis.png" />
 </head>
 <body class="pharmacy">
   <header class="site-header">
@@ -27,8 +27,8 @@
       <div class="hmb dgn pt-2"></div>
     </label>
     <a class="site-brand" href="index.php?page={{PUBLIC_DEFAULT_CONTROLLER}}">
-      <img src="{{BASE_DIR}}/public/imgs/clinica.png" alt="" width="48" height="48" />
-      <span><strong>Farmacia Santa María</strong><small>Clínica Santa María</small></span>
+      <img src="{{BASE_DIR}}/public/imgs/san-francisco-de-asis.png" alt="" width="48" height="48" />
+      <span><strong>Farmacia San Francisco de Asís</strong><small>Clínica San Francisco de Asís</small></span>
     </a>
     <nav id="menu" aria-label="Navegación principal">
       <ul>
@@ -43,7 +43,7 @@
   {{{page_content}}}
   </main>
   <footer>
-    <span><strong>Farmacia Santa María</strong> · Reitoca, Francisco Morazán</span><span>&copy; {{~CURRENT_YEAR}} Clínica Santa María</span>
+    <span><strong>Farmacia San Francisco de Asís</strong> · Reitoca, Francisco Morazán</span><span>&copy; {{~CURRENT_YEAR}} Clínica San Francisco de Asís</span>
   </footer>
   {{foreach EndScripts}}
     <script src="{{~BASE_DIR}}/{{this}}"></script>

@@ -1,19 +1,17 @@
 USE clinica;
 
--- Categorías de los productos de la tienda
 CREATE TABLE categoria (
   catcod BIGINT AUTO_INCREMENT PRIMARY KEY,
   catnombre VARCHAR(80) NOT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Productos que se venden en la tienda (medicamentos e insumos por igual)
 CREATE TABLE producto (
   prodcod BIGINT AUTO_INCREMENT PRIMARY KEY,
   catcod BIGINT NOT NULL,
   prodnombre VARCHAR(120) NOT NULL,
   proddescripcion TEXT NULL,
-  prodprincipio VARCHAR(120) NULL,         -- principio activo (solo si aplica)
-  prodpresentacion VARCHAR(120) NULL,      -- por ejemplo: caja con 10 tabletas
+  prodprincipio VARCHAR(120) NULL,
+  prodpresentacion VARCHAR(120) NULL,
   prodrequiereceta BOOLEAN NOT NULL DEFAULT FALSE,
   prodprecio DECIMAL(10,2) NOT NULL,
   prodstock INT NOT NULL DEFAULT 0,
@@ -24,7 +22,6 @@ CREATE TABLE producto (
   CONSTRAINT chk_producto_stock CHECK (prodstock >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Carretilla solo para usuarios autenticados (reserva temporal de productos)
 CREATE TABLE `carretilla` (
     `usercod` BIGINT(10) NOT NULL,
     `prodcod` BIGINT NOT NULL,
@@ -32,7 +29,7 @@ CREATE TABLE `carretilla` (
     `crrprc` DECIMAL(10, 2) NOT NULL,
     `crrfching` DATETIME NOT NULL,
     `crrexpira` DATETIME NOT NULL,
-    `crrest` CHAR(3) NOT NULL DEFAULT 'ACT' COMMENT 'ACT=Activa, EXP=Expirada, CNF=Confirmada',
+    `crrest` CHAR(3) NOT NULL DEFAULT 'ACT',
     PRIMARY KEY (`usercod`, `prodcod`),
     KEY `carretilla_producto_idx` (`prodcod`),
     KEY `carretilla_prod_estado_expira_idx` (`prodcod`, `crrest`, `crrexpira`),
@@ -47,13 +44,12 @@ CREATE TABLE `carretilla` (
     CONSTRAINT `chk_carretilla_precio` CHECK (`crrprc` >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Cabecera de ventas
 CREATE TABLE `venta` (
     `ventacod` BIGINT NOT NULL AUTO_INCREMENT,
     `usercod` BIGINT(10) NOT NULL,
     `ventafch` DATETIME NOT NULL,
     `ventatotal` DECIMAL(12, 2) NOT NULL,
-    `ventaest` CHAR(3) NOT NULL DEFAULT 'PEN' COMMENT 'PEN=Pendiente, PAG=Pagada, ANU=Anulada',
+    `ventaest` CHAR(3) NOT NULL DEFAULT 'PEN',
     `ventapagoref` VARCHAR(128) NULL,
     `ventadsc` VARCHAR(255) NULL,
     PRIMARY KEY (`ventacod`),
@@ -65,7 +61,6 @@ CREATE TABLE `venta` (
     CONSTRAINT `chk_venta_total` CHECK (`ventatotal` >= 0)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
 
--- Detalle de ventas
 CREATE TABLE `detalle_venta` (
     `detallecod` BIGINT NOT NULL AUTO_INCREMENT,
     `ventacod` BIGINT NOT NULL,

@@ -1,7 +1,9 @@
 <section class="WWTable" tabindex="0" aria-labelledby="catalog-title">
     <div class="catalog-heading">
         <h1 id="catalog-title">Catálogo de productos</h1>
+        {{if isLogged}}
         <a class="store-button store-button-secondary" href="index.php?page=Mnt-Checkout-Cart">Ver carretilla ({{cartItemCount}})</a>
+        {{endif isLogged}}
     </div>
     {{if showLoginMsg}}
     <p>Para agregar productos a la carretilla y comprar, <a href="index.php?page=Sec_Login">inicia sesión</a>.</p>
@@ -30,7 +32,7 @@
                 <td>{{prodprecio}}</td>
                 <td>{{disponible}}</td>
                 <td>{{requiereRecetaTxt}}</td>
-                {{if showAgregarColumna}}
+                {{if ~showAgregarColumna}}
                 <td>
                     {{if canAdd}}
                     <form action="index.php?page=Mnt-Checkout-CartAdd" method="post">
@@ -47,13 +49,13 @@
                     <span>Sin stock</span>
                     {{endifnot hayStock}}
                 </td>
-                {{endif showAgregarColumna}}
+                {{endif ~showAgregarColumna}}
             </tr>
             {{endfor productos}}
             {{endif hasProductos}}
             {{ifnot hasProductos}}
             <tr>
-                <td colspan="7">No hay productos disponibles.</td>
+                <td colspan="{{columnasCatalogo}}">No hay productos disponibles.</td>
             </tr>
             {{endifnot hasProductos}}
         </tbody>

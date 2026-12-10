@@ -28,15 +28,22 @@ class CartAdd extends PublicController
         }
 
         $usercod = Security::getUserId();
-        $prodcod = intval($_POST["prodcod"] ?? 0);
+        $prodcod = (string) ($_POST["prodcod"] ?? "");
         $ctd = intval($_POST["crrctd"] ?? 1);
 
-        if ($prodcod <= 0 || $ctd <= 0) {
+        if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod) || $ctd <= 0) {
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Catalogo", "Datos inválidos para agregar al carrito.");
             return;
         }
 
         try {
+            if (!CarretillaDao::hasTextCodes()) {
+                Site::redirectToWithMsg(
+                    "index.php?page=Mnt-Checkout-Catalogo",
+                    "La carretilla requiere la migración 07 de códigos antes de agregar productos."
+                );
+                return;
+            }
             $conn = \Dao\Dao::getConn();
             $conn->beginTransaction();
 

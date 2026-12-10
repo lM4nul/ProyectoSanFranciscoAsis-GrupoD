@@ -7,16 +7,16 @@ use Dao\Table;
 const STORE_CARRETILLA_SELECT_BY_USER = "SELECT c.`usercod`, c.`prodcod`, c.`crrctd`, c.`crrprc`, c.`crrfching`, c.`crrexpira`, c.`crrest`,
     p.`prodnombre`, p.`prodimagen`, p.`prodstock`, p.`prodprecio` AS `prodprecioactual`, p.`prodest`
     FROM `carretilla` c
-    INNER JOIN `producto` p ON c.`prodcod` = p.`prodcod`
-    WHERE c.`usercod` = :usercod AND c.`crrest` = 'ACT' AND c.`crrexpira` > NOW();";
+    INNER JOIN `producto` p ON CAST(c.`prodcod` AS CHAR) = p.`prodcod`
+    WHERE CAST(c.`usercod` AS CHAR) = :usercod AND c.`crrest` = 'ACT' AND c.`crrexpira` > NOW();";
 
 const STORE_CARRETILLA_SELECT_ITEM = "SELECT `usercod`, `prodcod`, `crrctd`, `crrprc`, `crrfching`, `crrexpira`, `crrest`
     FROM `carretilla`
-    WHERE `usercod` = :usercod AND `prodcod` = :prodcod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND CAST(`prodcod` AS CHAR) = :prodcod;";
 
 const STORE_CARRETILLA_RESERVED_QTY = "SELECT IFNULL(SUM(`crrctd`), 0) AS `reserved`
     FROM `carretilla`
-    WHERE `prodcod` = :prodcod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
+    WHERE CAST(`prodcod` AS CHAR) = :prodcod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
 const STORE_CARRETILLA_PRODUCTO_FOR_UPDATE = "SELECT `prodcod`, `prodnombre`, `prodprecio`, `prodstock`, `prodest`
     FROM `producto`
@@ -39,25 +39,25 @@ const STORE_CARRETILLA_INSERT = "INSERT INTO `carretilla`
 
 const STORE_CARRETILLA_UPDATE_QTY = "UPDATE `carretilla`
     SET `crrctd` = :crrctd, `crrexpira` = :crrexpira, `crrest` = 'ACT'
-    WHERE `usercod` = :usercod AND `prodcod` = :prodcod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND CAST(`prodcod` AS CHAR) = :prodcod;";
 
 const STORE_CARRETILLA_DELETE = "DELETE FROM `carretilla`
-    WHERE `usercod` = :usercod AND `prodcod` = :prodcod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND CAST(`prodcod` AS CHAR) = :prodcod;";
 
 const STORE_CARRETILLA_CLEAR = "DELETE FROM `carretilla`
-    WHERE `usercod` = :usercod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod;";
 
 const STORE_CARRETILLA_EXPIRE_USER = "UPDATE `carretilla`
     SET `crrest` = 'EXP'
-    WHERE `usercod` = :usercod AND `crrest` = 'ACT' AND `crrexpira` <= NOW();";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND `crrest` = 'ACT' AND `crrexpira` <= NOW();";
 
 const STORE_CARRETILLA_CONFIRM_USER = "UPDATE `carretilla`
     SET `crrest` = 'CNF'
-    WHERE `usercod` = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
 const STORE_CARRETILLA_TOTAL = "SELECT IFNULL(SUM(`crrctd` * `crrprc`), 0) AS `total`
     FROM `carretilla`
-    WHERE `usercod` = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
 const STORE_CARRETILLA_DECREASE_STOCK = "UPDATE `producto`
     SET `prodstock` = `prodstock` - :crrctd
@@ -75,12 +75,23 @@ class Carretilla extends Table
         throw new \Exception('Not implemented');
     }
 
-    public static function getByUser(int $usercod): array
+    public static function hasTextCodes(): bool
+    {
+        $columns = self::obtenerUnRegistro(
+            "SELECT COUNT(*) AS total FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'carretilla'
+               AND COLUMN_NAME IN ('usercod', 'prodcod') AND DATA_TYPE = 'varchar'",
+            []
+        );
+        return (int) $columns["total"] === 2;
+    }
+
+    public static function getByUser(string $usercod): array
     {
         return self::obtenerRegistros(STORE_CARRETILLA_SELECT_BY_USER, ["usercod" => $usercod]);
     }
 
-    public static function getItem(int $usercod, int $prodcod, &$conn = null)
+    public static function getItem(string $usercod, string $prodcod, &$conn = null)
     {
         return self::obtenerUnRegistro(STORE_CARRETILLA_SELECT_ITEM, [
             "usercod" => $usercod,
@@ -88,23 +99,23 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function getReservedQty(int $prodcod, &$conn = null): int
+    public static function getReservedQty(string $prodcod, &$conn = null): int
     {
         $row = self::obtenerUnRegistro(STORE_CARRETILLA_RESERVED_QTY, ["prodcod" => $prodcod], $conn);
         return ($row !== false && $row !== null) ? intval($row["reserved"]) : 0;
     }
 
-    public static function getProducto(int $prodcod, &$conn = null)
+    public static function getProducto(string $prodcod, &$conn = null)
     {
         return self::obtenerUnRegistro(STORE_CARRETILLA_PRODUCTO, ["prodcod" => $prodcod], $conn);
     }
 
-    public static function getProductoForUpdate(int $prodcod, &$conn = null)
+    public static function getProductoForUpdate(string $prodcod, &$conn = null)
     {
         return self::obtenerUnRegistro(STORE_CARRETILLA_PRODUCTO_FOR_UPDATE, ["prodcod" => $prodcod], $conn);
     }
 
-    public static function getDisponible(int $prodcod, &$conn = null): int
+    public static function getDisponible(string $prodcod, &$conn = null): int
     {
         $producto = self::getProducto($prodcod, $conn);
         if ($producto === false || $producto === null) {
@@ -116,8 +127,8 @@ class Carretilla extends Table
     }
 
     public static function addOrUpdate(
-        int $usercod,
-        int $prodcod,
+        string $usercod,
+        string $prodcod,
         int $ctd,
         float $prc,
         string $fching,
@@ -138,7 +149,7 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function updateQty(int $usercod, int $prodcod, int $ctd, string $expira, &$conn = null)
+    public static function updateQty(string $usercod, string $prodcod, int $ctd, string $expira, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_UPDATE_QTY, [
             "usercod" => $usercod,
@@ -148,7 +159,7 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function remove(int $usercod, int $prodcod, &$conn = null)
+    public static function remove(string $usercod, string $prodcod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_DELETE, [
             "usercod" => $usercod,
@@ -156,32 +167,32 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function clear(int $usercod, &$conn = null)
+    public static function clear(string $usercod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_CLEAR, ["usercod" => $usercod], $conn);
     }
 
-    public static function expireForUser(int $usercod, &$conn = null)
+    public static function expireForUser(string $usercod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_EXPIRE_USER, ["usercod" => $usercod], $conn);
     }
 
-    public static function markConfirmedByUser(int $usercod, &$conn = null)
+    public static function markConfirmedByUser(string $usercod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_CONFIRM_USER, ["usercod" => $usercod], $conn);
     }
 
-    public static function getTotal(int $usercod): float
+    public static function getTotal(string $usercod): float
     {
         $row = self::obtenerUnRegistro(STORE_CARRETILLA_TOTAL, ["usercod" => $usercod]);
         return ($row !== false && $row !== null) ? floatval($row["total"]) : 0.0;
     }
 
-    public static function decreaseStock(int $prodcod, int $ctd, &$conn = null): bool
+    public static function decreaseStock(string $prodcod, int $ctd, &$conn = null): bool
     {
         $activeConn = ($conn !== null) ? $conn : self::getConn();
         $stmt = $activeConn->prepare(STORE_CARRETILLA_DECREASE_STOCK);
-        $stmt->bindValue(":prodcod", $prodcod, \PDO::PARAM_INT);
+        $stmt->bindValue(":prodcod", $prodcod, \PDO::PARAM_STR);
         $stmt->bindValue(":crrctd", $ctd, \PDO::PARAM_INT);
         $stmt->bindValue(":crrctd_chk", $ctd, \PDO::PARAM_INT);
         $stmt->execute();

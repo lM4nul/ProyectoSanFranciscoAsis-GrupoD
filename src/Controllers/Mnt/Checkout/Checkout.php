@@ -48,7 +48,7 @@ class Checkout extends PublicController
         Renderer::render("mnt/checkout/checkout", $viewData);
     }
 
-    private function procesarConfirmacion(int $usercod): void
+    private function procesarConfirmacion(string $usercod): void
     {
         $token = $_POST["xsftoken"] ?? "";
         if (!isset($_SESSION["CHECKOUT_XSRF_TOKEN"]) || $token !== $_SESSION["CHECKOUT_XSRF_TOKEN"]) {
@@ -81,7 +81,7 @@ class Checkout extends PublicController
             );
 
             foreach ($items as $item) {
-                $prodcod = intval($item["prodcod"]);
+                $prodcod = (string) $item["prodcod"];
                 $ctd = intval($item["crrctd"]);
                 $precio = floatval($item["crrprc"]);
 

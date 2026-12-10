@@ -26,12 +26,12 @@ const STORE_VENTA_REPORT = "SELECT v.`ventacod`, v.`ventafch`, v.`ventatotal`, v
     (SELECT GROUP_CONCAT(CONCAT(d.`detallenombre`, ' x', d.`detallecantidad`) SEPARATOR ', ')
        FROM `detalle_venta` d WHERE d.`ventacod` = v.`ventacod`) AS `productos`
     FROM `venta` v
-    INNER JOIN `usuario` u ON u.`usercod` = v.`usercod`
+    INNER JOIN `usuario` u ON u.`usercod` = CAST(v.`usercod` AS CHAR)
     WHERE (:desde = '' OR DATE(v.`ventafch`) >= :desde)
       AND (:hasta = '' OR DATE(v.`ventafch`) <= :hasta)
       AND (:estado = '' OR v.`ventaest` = :estado)
-      AND (:usercod = 0 OR v.`usercod` = :usercod)
-      AND (:prodcod = 0 OR EXISTS (
+      AND (:usercod IN ('', '0') OR v.`usercod` = :usercod)
+      AND (:prodcod IN ('', '0') OR EXISTS (
             SELECT 1 FROM `detalle_venta` d2
             WHERE d2.`ventacod` = v.`ventacod` AND d2.`prodcod` = :prodcod))
     ORDER BY v.`ventafch` DESC;";
@@ -42,12 +42,12 @@ const STORE_VENTA_REPORT_PRODUCTOS = "SELECT d.`prodcod`,
     SUM(d.`detallesubtotal`) AS `subtotal`
     FROM `detalle_venta` d
     INNER JOIN `venta` v ON v.`ventacod` = d.`ventacod`
-    LEFT JOIN `producto` p ON p.`prodcod` = d.`prodcod`
+    LEFT JOIN `producto` p ON p.`prodcod` = CAST(d.`prodcod` AS CHAR)
     WHERE (:desde = '' OR DATE(v.`ventafch`) >= :desde)
       AND (:hasta = '' OR DATE(v.`ventafch`) <= :hasta)
       AND (:estado = '' OR v.`ventaest` = :estado)
-      AND (:usercod = 0 OR v.`usercod` = :usercod)
-      AND (:prodcod = 0 OR d.`prodcod` = :prodcod)
+      AND (:usercod IN ('', '0') OR v.`usercod` = :usercod)
+      AND (:prodcod IN ('', '0') OR d.`prodcod` = :prodcod)
     GROUP BY d.`prodcod`, `prodnombre`
     ORDER BY `subtotal` DESC;";
 
@@ -64,7 +64,7 @@ class Venta extends Table
     }
 
     public static function createVenta(
-        int $usercod,
+        string $usercod,
         float $total,
         ?string $dsc = null,
         ?string $pagoref = null,
@@ -87,7 +87,7 @@ class Venta extends Table
         return self::obtenerUnRegistro(STORE_VENTA_SELECT_BY_ID, ["ventacod" => $ventacod]);
     }
 
-    public static function getByUser(int $usercod): array
+    public static function getByUser(string $usercod): array
     {
         return self::obtenerRegistros(STORE_VENTA_SELECT_BY_USER, ["usercod" => $usercod]);
     }
@@ -108,8 +108,8 @@ class Venta extends Table
             "desde" => (string)($filtros["desde"] ?? ""),
             "hasta" => (string)($filtros["hasta"] ?? ""),
             "estado" => (string)($filtros["estado"] ?? ""),
-            "usercod" => intval($filtros["usercod"] ?? 0),
-            "prodcod" => intval($filtros["prodcod"] ?? 0)
+            "usercod" => (string) ($filtros["usercod"] ?? ""),
+            "prodcod" => (string) ($filtros["prodcod"] ?? "")
         );
     }
 

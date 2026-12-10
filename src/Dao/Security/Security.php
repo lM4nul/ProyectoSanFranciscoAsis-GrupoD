@@ -2,24 +2,10 @@
 namespace Dao\Security;
 
 if (version_compare(phpversion(), '7.4.0', '<')) {
-        define('PASSWORD_ALGORITHM', 1);  //BCRYPT
+        define('PASSWORD_ALGORITHM', 1);
 } else {
-    define('PASSWORD_ALGORITHM', '2y');  //BCRYPT
+    define('PASSWORD_ALGORITHM', '2y');
 }
-/*
-usercod     bigint(10) AI PK
-useremail   varchar(80)
-username    varchar(80)
-userpswd    varchar(128)
-userfching  datetime
-userpswdest char(3)
-userpswdexp datetime
-userest     char(3)
-useractcod  varchar(128)
-userpswdchg varchar(128)
-usertipo    char(3)
-
- */
 
 use Exception;
 
@@ -45,7 +31,6 @@ class Security extends \Dao\Table
         }
 
         $newUser = self::_usuarioStruct();
-        //Tratamiento de la Contraseña
         $hashedPassword = self::_hashPassword($password);
 
         unset($newUser["usercod"]);
@@ -56,20 +41,20 @@ class Security extends \Dao\Table
         $newUser["username"] = $username;
         $newUser["userpswd"] = $hashedPassword;
         $newUser["userpswdest"] = Estados::ACTIVO;
-        $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);  //(3*30*24*60*60) (m d h mi s)
+        $newUser["userpswdexp"] = date('Y-m-d', time() + 7776000);
         $newUser["userest"] = $estado;
         $newUser["useractcod"] = hash("sha256", $email.time());
         $newUser["usertipo"] = UsuarioTipo::PUBLICO;
 
-        $sqlIns = "INSERT INTO `usuario` (`useremail`, `username`, `userpswd`,
+        $sqlIns = "INSERT INTO `usuario` (`usercod`, `useremail`, `username`, `userpswd`,
             `userfching`, `userpswdest`, `userpswdexp`, `userest`, `useractcod`,
             `userpswdchg`, `usertipo`)
             VALUES
-            ( :useremail, :username, :userpswd,
+            (:usercod, :useremail, :username, :userpswd,
             now(), :userpswdest, :userpswdexp, :userest, :useractcod,
             now(), :usertipo);";
 
-        return self::executeNonQuery($sqlIns, $newUser);
+        return self::insertWithSequentialCode("usuario", "usercod", "CODUSU", $sqlIns, $newUser);
 
     }
 
@@ -151,7 +136,7 @@ class Security extends \Dao\Table
         inner join roles c on c.rolescod = b.rolescod
         inner join funciones d on d.fncod = a.fncod
         where a.fnrolest = 'ACT' and b.roleuserest='ACT' and c.rolesest='ACT'
-        and d.fnest='ACT' and b.usercod=:usercod
+        and d.fnest='ACT' and CAST(b.usercod AS CHAR) = CAST(:usercod AS CHAR)
         and a.fncod=:fncod limit 1;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
@@ -189,7 +174,7 @@ class Security extends \Dao\Table
     {
         $sqlstr = "select * from roles a inner join
         roles_usuarios b on a.rolescod = b.rolescod where a.rolesest = 'ACT'
-        and b.roleuserest='ACT' and b.usercod=:usercod
+        and b.roleuserest='ACT' and CAST(b.usercod AS CHAR) = CAST(:usercod AS CHAR)
         and a.rolescod=:rolescod limit 1;";
         $resultados = self::obtenerRegistros(
             $sqlstr,
@@ -205,7 +190,7 @@ class Security extends \Dao\Table
     {
         $sqlstr = "select * from roles a inner join
         roles_usuarios b on a.rolescod = b.rolescod where a.rolesest = 'ACT'
-        and b.roleuserest = 'ACT' and b.usercod=:usercod;";
+        and b.roleuserest = 'ACT' and CAST(b.usercod AS CHAR) = CAST(:usercod AS CHAR);";
         $resultados = self::obtenerRegistros(
             $sqlstr,
             array(
@@ -218,7 +203,7 @@ class Security extends \Dao\Table
     static public function removeRolFromUser($userCod, $rolescod)
     {
         $sqldel = "UPDATE roles_usuarios set roleuserest='INA' 
-        where rolescod=:rolescod and usercod=:usercod;";
+        where rolescod=:rolescod and CAST(usercod AS CHAR) = CAST(:usercod AS CHAR);";
         return self::executeNonQuery(
             $sqldel,
             array("rolescod"=>$rolescod, "usercod"=>$userCod)
@@ -248,7 +233,7 @@ class Security extends \Dao\Table
     {
         return self::obtenerRegistros(
             "SELECT u.`usercod`, u.`useremail`, u.`username` FROM roles_usuarios a
-             INNER JOIN usuario u ON u.usercod = a.usercod
+             INNER JOIN usuario u ON u.usercod = CAST(a.usercod AS CHAR)
              WHERE a.rolescod = :rolescod AND a.roleuserest = 'ACT'
              ORDER BY u.usercod;",
             array("rolescod" => $rolescod)
@@ -278,7 +263,26 @@ class Security extends \Dao\Table
         );
     }
 
+    static public function roleUserCodeIsText(): bool
+    {
+        $column = self::obtenerUnRegistro(
+            "SELECT DATA_TYPE FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'roles_usuarios' AND COLUMN_NAME = 'usercod'",
+            []
+        );
+        return ($column["DATA_TYPE"] ?? "") === "varchar";
+    }
+
     static public function addRolToUser($userCod, $rolescod)
+    {
+        if (!self::roleUserCodeIsText()) {
+            return false;
+        }
+
+        return self::activateUserRole($userCod, $rolescod);
+    }
+
+    private static function activateUserRole($userCod, $rolescod)
     {
         return self::executeNonQuery(
             "INSERT INTO roles_usuarios (usercod, rolescod, roleuserest, roleuserfch)
@@ -290,14 +294,36 @@ class Security extends \Dao\Table
 
     static public function setRolesToUser($userCod, array $rolescod)
     {
-        self::executeNonQuery(
-            "UPDATE roles_usuarios SET roleuserest = 'INA' WHERE usercod = :usercod;",
-            array("usercod" => $userCod)
-        );
-        foreach ($rolescod as $rol) {
-            self::addRolToUser($userCod, $rol);
+        if (!self::roleUserCodeIsText()) {
+            return false;
         }
-        return true;
+
+        $conn = self::getConn();
+        $conn->beginTransaction();
+        try {
+            $usuario = self::obtenerUnRegistro(
+                "SELECT usercod FROM usuario WHERE usercod = :usercod FOR UPDATE",
+                ["usercod" => $userCod],
+                $conn
+            );
+            if (!$usuario) {
+                $conn->rollBack();
+                return false;
+            }
+            self::executeNonQuery(
+                "UPDATE roles_usuarios SET roleuserest = 'INA' WHERE usercod = :usercod;",
+                ["usercod" => $userCod],
+                $conn
+            );
+            foreach ($rolescod as $rol) {
+                self::activateUserRole($userCod, $rol);
+            }
+            $conn->commit();
+            return true;
+        } catch (\Throwable $error) {
+            $conn->rollBack();
+            throw $error;
+        }
     }
 
     static public function addFeatureToRol($fncod, $rolescod)
@@ -327,7 +353,7 @@ class Security extends \Dao\Table
         return self::obtenerRegistros(
             "SELECT a.* FROM roles a
              LEFT JOIN roles_usuarios b
-                ON b.rolescod = a.rolescod AND b.usercod = :usercod AND b.roleuserest = 'ACT'
+                ON b.rolescod = a.rolescod AND CAST(b.usercod AS CHAR) = CAST(:usercod AS CHAR) AND b.roleuserest = 'ACT'
              WHERE a.rolesest = 'ACT' AND b.rolescod IS NULL;",
             array("usercod" => $userCod)
         );
@@ -352,7 +378,7 @@ class Security extends \Dao\Table
         );
     }
 
-    static public function emailExists($email, $excludeCod = 0)
+    static public function emailExists($email, $excludeCod = "")
     {
         $resultados = self::obtenerRegistros(
             "SELECT usercod FROM usuario WHERE useremail = :useremail AND usercod <> :usercod;",

@@ -14,7 +14,7 @@ const USUARIO_FORM_XSF_SEED = "0e1c6a4b-usuarios-xsrf";
 
 class UsuarioForm extends PrivateController
 {
-    private $usercod = 0;
+    private $usercod = "";
     private $useremail = "";
     private $username = "";
     private $userpswd = "";
@@ -25,11 +25,6 @@ class UsuarioForm extends PrivateController
     private $error = "";
     private $passwordError = "";
 
-    /**
-     * Este formulario es solo para el administrador.
-     * Cualquier usuario creado aquí puede recibir roles importantes (ADM, INV, CONS).
-     * El registro público (Register) solo crea clientes sin roles.
-     */
 
     public function run(): void
     {
@@ -65,7 +60,7 @@ class UsuarioForm extends PrivateController
         if ($this->mode === "INS") {
             return;
         }
-        $this->usercod = intval($_GET["usercod"] ?? 0);
+        $this->usercod = (string) ($_GET["usercod"] ?? "");
         $row = SecurityDao::getUsuarioByCod($this->usercod);
         if (!$row) {
             $this->fail("El usuario no existe", true);
@@ -86,9 +81,7 @@ class UsuarioForm extends PrivateController
             $this->fail("Solicitud inválida. Intente de nuevo.", true);
         }
         $this->mode = $_POST["mode"] ?? "INS";
-        // Priorizar usercod del POST, si no existe o es 0, usar el del GET (fallback)
-        $postUserCod = intval($_POST["usercod"] ?? 0);
-        $this->usercod = ($postUserCod > 0) ? $postUserCod : intval($_GET["usercod"] ?? 0);
+        $this->usercod = (string) ($_POST["usercod"] ?? $_GET["usercod"] ?? "");
         $this->useremail = $this->xss($_POST["txtEmail"] ?? "");
         $this->username = $this->xss($_POST["txtUsername"] ?? "");
         $this->userpswd = $_POST["txtPswd"] ?? "";
@@ -134,20 +127,22 @@ class UsuarioForm extends PrivateController
             $this->fail("No tiene permiso para modificar usuarios", true);
             return false;
         }
+        if (!SecurityDao::roleUserCodeIsText()) {
+            $this->fail("La tabla de roles requiere la migración de códigos de usuario.");
+            return false;
+        }
         if ($this->mode === "INS") {
             if (!SecurityDao::newUsuario($this->useremail, $this->userpswd, $this->username, $this->userest)) {
                 $this->fail("No se pudo crear el usuario");
                 return false;
             }
             $row = SecurityDao::getUsuarioByEmail($this->useremail);
-            $this->usercod = intval($row["usercod"]);
+            $this->usercod = $row["usercod"];
         } else {
-            // Validar que usercod sea válido antes de actualizar
-            if ($this->usercod <= 0) {
+            if (!preg_match('/^CODUSU-[0-9]{4,13}$/D', $this->usercod)) {
                 $this->fail("Código de usuario inválido", true);
                 return false;
             }
-            // Verificar que el usuario existe
             $existing = SecurityDao::getUsuarioByCod($this->usercod);
             if (!$existing) {
                 $this->fail("El usuario no existe", true);
@@ -166,8 +161,6 @@ class UsuarioForm extends PrivateController
             }
         }
 
-        // Restricción de roles: solo un usuario con rol ADM puede asignar roles importantes (ADM, INV, CONS)
-        // El registro público (Register) solo crea clientes sin roles importantes
         $currentUserId = \Utilities\Security::getUserId();
         $currentUserRoles = SecurityDao::getRolesByUsuario($currentUserId);
         $currentRoleCodes = array_column($currentUserRoles, 'rolescod');
@@ -180,7 +173,10 @@ class UsuarioForm extends PrivateController
             return false;
         }
 
-        SecurityDao::setRolesToUser($this->usercod, $this->rolesSeleccionados);
+        if (!SecurityDao::setRolesToUser($this->usercod, $this->rolesSeleccionados)) {
+            $this->fail("No se pudieron guardar los roles del usuario.");
+            return false;
+        }
         \Utilities\Nav::invalidateNavData();
         Site::redirectToWithMsg(
             USUARIO_FORM_LIST_URL,

@@ -80,13 +80,7 @@ footer{
   align-items:center;
   padding:1rem;
 }
-/*
---sm: 640px;
-  --md: 768px;
-  --lg: 1024px;
-  --xl: 1280px;
-  --xxl: 1536px;
-*/
+
 
 .depth-0{
   box-shadow: 0px 0px 3px var(--primary_bg);
@@ -154,13 +148,13 @@ footer{
 }
 
 @media (min-width: 1024px){
-  
+
 }
 
 @media (min-width: 1280px){
-  
+
 }
 
 @media (min-width: 1536){
-  
+
 }

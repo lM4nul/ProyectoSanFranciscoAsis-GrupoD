@@ -13,7 +13,7 @@ if (PHP_SAPI !== 'cli') {
 
 $password = getenv('ADMIN_INITIAL_PASSWORD');
 if ($password === false || $password === '') {
-    fwrite(STDERR, "Indica la contraseña local con configurar-admin.ps1.\n");
+    fwrite(STDERR, "Indica la contraseña local en ADMIN_INITIAL_PASSWORD. Consulta el README.\n");
     exit(1);
 }
 
