@@ -1,11 +1,11 @@
-<section class="WWTable">
-    <section class="depth-1">
-        <h2>Catálogo de productos</h2>
-        <p><a href="index.php?page=Mnt-Checkout-Cart">Ver carretilla ({{cartItemCount}})</a></p>
-        {{if showLoginMsg}}
-        <p><strong>Nota:</strong> Puede ver el catálogo sin iniciar sesión, pero para agregar productos y comprar debe <a href="index.php?page=Sec_Login">iniciar sesión</a>.</p>
-        {{endif showLoginMsg}}
-    </section>
+<section class="WWTable" tabindex="0" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+        <h1 id="catalog-title">Catálogo de productos</h1>
+        <a class="store-button store-button-secondary" href="index.php?page=Mnt-Checkout-Cart">Ver carretilla ({{cartItemCount}})</a>
+    </div>
+    {{if showLoginMsg}}
+    <p>Para agregar productos a la carretilla y comprar, <a href="index.php?page=Sec_Login">inicia sesión</a>.</p>
+    {{endif showLoginMsg}}
     <table>
         <thead>
             <tr>
@@ -36,7 +36,7 @@
                     <form action="index.php?page=Mnt-Checkout-CartAdd" method="post">
                         <input type="hidden" name="xsftoken" value="{{~xsftoken}}" />
                         <input type="hidden" name="prodcod" value="{{prodcod}}" />
-                        <input type="number" name="crrctd" min="1" max="{{disponible}}" value="1" style="width:70px;" />
+                        <input type="number" name="crrctd" min="1" max="{{disponible}}" value="1" aria-label="Cantidad de {{prodnombre}}" style="width:70px;" />
                         <button type="submit">Agregar</button>
                     </form>
                     {{endif canAdd}}

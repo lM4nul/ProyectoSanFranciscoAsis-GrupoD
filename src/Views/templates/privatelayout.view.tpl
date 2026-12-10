@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{SITE_TITLE}}</title>
-  <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{BASE_DIR}}/public/css/appstyle.css" />
   <link rel="stylesheet" href="{{BASE_DIR}}/public/css/tables.css" />
   <script src="https://kit.fontawesome.com/{{FONT_AWESOME_KIT}}.js" crossorigin="anonymous"></script>
@@ -16,18 +16,23 @@
   {{foreach BeginScripts}}
   <script src="{{~BASE_DIR}}/{{this}}"></script>
   {{endfor BeginScripts}}
+  <link rel="stylesheet" href="{{BASE_DIR}}/public/css/pharmacy.css" />
+  <link rel="icon" type="image/png" href="{{BASE_DIR}}/public/imgs/clinica.png" />
 </head>
 
-<body>
-  <header>
-    <input type="checkbox" class="menu_toggle" id="menu_toggle" />
+<body class="pharmacy">
+  <header class="site-header">
+    <input type="checkbox" class="menu_toggle" id="menu_toggle" aria-label="Mostrar menú" aria-controls="menu" />
     <label for="menu_toggle" class="menu_toggle_icon">
       <div class="hmb dgn pt-1"></div>
       <div class="hmb hrz"></div>
       <div class="hmb dgn pt-2"></div>
     </label>
-    <h1>{{SITE_TITLE}}</h1>
-    <nav id="menu">
+    <a class="site-brand" href="index.php?page={{PUBLIC_DEFAULT_CONTROLLER}}">
+      <img src="{{BASE_DIR}}/public/imgs/clinica.png" alt="" width="48" height="48" />
+      <span><strong>Farmacia Santa María</strong><small>Clínica Santa María</small></span>
+    </a>
+    <nav id="menu" aria-label="Navegación principal">
       <ul>
         <li><a href="index.php?page={{PRIVATE_DEFAULT_CONTROLLER}}"><i class="fas fa-home"></i>&nbsp;Inicio</a></li>
         {{foreach NAVIGATION}}
@@ -40,11 +45,11 @@
     <span class="username">{{userName}} <a href="index.php?page=sec_logout"><i class="fas fa-sign-out-alt"></i></a></span>
     {{endwith login}}
   </header>
-  <main>
+  <main id="contenido">
     {{{page_content}}}
   </main>
   <footer>
-    <div>Todo los Derechos Reservados {{~CURRENT_YEAR}} &copy;</div>
+    <span><strong>Farmacia Santa María</strong> · Reitoca, Francisco Morazán</span><span>&copy; {{~CURRENT_YEAR}} Clínica Santa María</span>
   </footer>
   {{foreach EndScripts}}
   <script src="{{~BASE_DIR}}/{{this}}"></script>
