@@ -50,6 +50,19 @@ ProyectoSanFranciscoAsis-GrupoD
 ├── parameters.env                          Archivo de configuración de variables de entorno.
 └── README.md                               Archivo de documentación.
 ```
+## Integrantes Grupo D
+1.Angel Gabriel Lagos Sauceda
+
+2.Axel Odair Sánchez Ordoñez
+
+3.Elieth Viviana Amador Lainez
+
+4.Jimmy Fercen Colindres Gradiz
+
+5.Jose Manuel Ponce Diaz
+
+6.Lizzie Sofia Ortiz Chavez
+
 
 ## Cuenta administradora inicial
 
