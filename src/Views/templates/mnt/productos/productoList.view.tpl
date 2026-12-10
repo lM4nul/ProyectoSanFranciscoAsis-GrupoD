@@ -1,6 +1,9 @@
 <section class="WWTable">
-    <section class="depth-1">
+    <section class="depth-1 inventory-list-header">
         <h2>Productos</h2>
+        {{if canEdit}}
+        <a class="btn btn-nuevo" href="index.php?page=Mnt-Productos-ProductoForm&mode=INS">Nuevo producto</a>
+        {{endif canEdit}}
     </section>
     <table>
         <thead>
@@ -18,9 +21,7 @@
                 <th>Disponible</th>
                 <th>Imagen</th>
                 <th>Estado</th>
-                <th>
-                    {{if canEdit}}<a class="btn btn-nuevo" href="index.php?page=Mnt-Productos-ProductoForm&mode=INS">Nuevo producto</a>{{endif canEdit}}
-                </th>
+                <th scope="col">Acciones</th>
             </tr>
         </thead>
         <tbody>

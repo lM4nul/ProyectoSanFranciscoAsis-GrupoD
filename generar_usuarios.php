@@ -1,6 +1,4 @@
 <?php
-// Script para generar usuarios de prueba con contraseñas
-// Ejecuta este script desde el navegador: http://localhost/ProyectoSanFranciscoAsis-GrupoD/generar_usuarios.php
 
 require_once 'vendor/autoload.php';
 require_once 'src/Dao/Dao.php';
@@ -13,7 +11,6 @@ require_once 'src/Utilities/Validators.php';
 
 use Dao\Security\Security as SecurityDao;
 
-// Cargar configuración
 $configFile = __DIR__ . '/parameters.env';
 if (file_exists($configFile)) {
     $lines = file($configFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -25,7 +22,6 @@ if (file_exists($configFile)) {
     }
 }
 
-// Usuarios a crear
 $usuarios = [
     [
         'email' => 'admin@clinica.com',
@@ -54,12 +50,10 @@ foreach ($usuarios as $usuario) {
     echo "\n=== Creando usuario: {$usuario['email']} ===\n";
 
     try {
-        // Verificar si el usuario ya existe
         $existente = SecurityDao::getUsuarioByEmail($usuario['email']);
 
         if ($existente) {
             echo "El usuario ya existe. Actualizando...\n";
-            // Actualizar contraseña y estado
             SecurityDao::updateUsuario(
                 $existente['usercod'],
                 $usuario['email'],
@@ -70,19 +64,16 @@ foreach ($usuarios as $usuario) {
             $usercod = $existente['usercod'];
         } else {
             echo "Creando nuevo usuario...\n";
-            // Crear nuevo usuario
             SecurityDao::newUsuario(
                 $usuario['email'],
                 $usuario['password'],
                 $usuario['username'],
                 'ACT'
             );
-            // Obtener el usercod del usuario recién creado
             $nuevo = SecurityDao::getUsuarioByEmail($usuario['email']);
             $usercod = $nuevo['usercod'];
         }
 
-        // Asignar rol
         echo "Asignando rol: {$usuario['rol']}...\n";
         SecurityDao::setRolesToUser($usercod, [$usuario['rol']]);
 

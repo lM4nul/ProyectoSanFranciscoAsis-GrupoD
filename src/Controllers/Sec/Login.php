@@ -47,7 +47,6 @@ class Login extends \Controllers\PublicController
                                 $dbUser["useremail"]
                             )
                         );
-                        // Aqui se debe establecer acciones segun la politica de la institucion.
                     }
                     if (! $this->hasError) {
                         \Utilities\Security::login(

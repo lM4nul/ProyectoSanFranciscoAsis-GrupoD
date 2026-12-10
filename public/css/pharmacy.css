@@ -287,12 +287,20 @@
   .pharmacy .WWTable table { min-width: 0; }
 }
 
-/* Botón "Nuevo" diferenciado en listados de productos y categorías */
-.btn-nuevo {
+
+.WWTable .inventory-list-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+.WWTable .inventory-list-header h2 { margin: 0; }
+.WWTable .inventory-list-header .btn-nuevo {
   display: inline-flex;
   align-items: center;
   gap: .4rem;
-  background: var(--ph-accent);
+  background: var(--ph-primary);
   color: #fff !important;
   border: none;
   border-radius: .6rem;
@@ -301,19 +309,19 @@
   text-decoration: none;
   min-height: 2.6rem;
 }
-.btn-nuevo:hover {
-  background: #8a0937;
+.WWTable .inventory-list-header .btn-nuevo:hover {
+  background: var(--ph-primary-hover);
   color: #fff !important;
   text-decoration: none;
 }
-.btn-nuevo::before {
+.WWTable .inventory-list-header .btn-nuevo::before {
   content: "\f055";
   font-family: "Font Awesome 5 Free";
   font-weight: 900;
 }
 
-/* Acciones de fila (Ver / Editar / Eliminar) más claras */
-.pharmacy .WWTable td a:not(.btn-nuevo) {
+
+.pharmacy .WWTable td a {
   display: inline-flex;
   align-items: center;
   gap: .3rem;
@@ -327,7 +335,7 @@
   background: var(--ph-paper);
   margin: .15rem .15rem 0 0;
 }
-.pharmacy .WWTable td a:not(.btn-nuevo):hover {
+.pharmacy .WWTable td a:hover {
   background: var(--ph-mint);
   border-color: var(--ph-primary);
   color: var(--ph-primary);

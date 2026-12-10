@@ -1,6 +1,4 @@
 <?php
-// Script para restablecer la contraseña de un usuario existente
-// Acceso: http://localhost/ProyectoSanFranciscoAsis-GrupoD/reset_password.php
 
 require_once 'vendor/autoload.php';
 require_once 'src/Dao/Dao.php';
