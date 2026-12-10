@@ -9,6 +9,7 @@ session_start();
 
 try {
     Site::configure();
+    Site::addEndScript("public/js/password-visibility.js");
     $pageRequest = Site::getPageRequest();
     $instance = new $pageRequest();
     $instance->run();
