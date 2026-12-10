@@ -147,6 +147,53 @@
 }
 .pharmacy main select { appearance: auto; background-image: none; }
 
+.password-field {
+  position: relative;
+}
+.pharmacy main .password-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline-end: 3.1rem;
+}
+.pharmacy .password-field .password-toggle {
+  position: absolute;
+  inset-inline-end: .25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.4rem;
+  min-height: 2.2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ph-primary);
+  cursor: pointer;
+}
+.pharmacy .password-field .password-toggle:hover { background: var(--ph-mint); }
+.password-eye {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: .85rem;
+  height: .85rem;
+  border: 2px solid currentColor;
+  border-radius: 70% 0;
+  transform: rotate(45deg);
+}
+.password-eye::before {
+  content: "";
+  width: .35rem;
+  height: .35rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.password-visible .password-eye::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 1.25rem;
+  background: currentColor;
+}
+
 .pharmacy main :is(.depth-0, .depth-1, .depth-2, .depth-3) {
   background: var(--ph-paper);
   border: 1px solid var(--ph-line);
