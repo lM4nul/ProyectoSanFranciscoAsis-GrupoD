@@ -50,3 +50,19 @@ SimplePHP_MVC_OOP
 ├── parameters.env                          Archivo de configuración de variables de entorno.
 └── README.md                               Archivo de documentación.
 ```
+
+## Cuenta administradora inicial
+
+Después de instalar el esquema, cargar los roles y configurar `parameters.env`,
+abre PowerShell en la raíz del proyecto y ejecuta:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\configurar-admin.ps1
+```
+
+El script solicita la contraseña sin mostrarla y crea la cuenta
+`jimmyferc10@gmail.com` con el rol `ADM`. Si ya existe, ingresa su contraseña
+actual. El script conserva esa contraseña y asigna el rol una sola vez.
+Cada instalación ejecuta este paso en su propia base de datos.
+Agrega `bootstrap-admin.php`, `configurar-admin.ps1` y esta documentación al
+commit para que otros equipos reciban la configuración al hacer pull.

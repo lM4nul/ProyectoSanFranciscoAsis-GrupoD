@@ -27,13 +27,16 @@
                 <td>{{funciones}}</td>
                 <td>
                     <a href="index.php?page=Mnt-Roles-RolForm&mode=DSP&rolescod={{rolescod}}">Ver</a>
-                    {{if canEdit}}
+                    {{if &canEdit}}
                     <a href="index.php?page=Mnt-Roles-RolForm&mode=UPD&rolescod={{rolescod}}">Editar</a>
-                    {{endif canEdit}}
+                    {{endif &canEdit}}
                 </td>
             </tr>
             {{endfor roles}}
         </tbody>
     </table>
     {{endif hasRoles}}
+    {{ifnot hasRoles}}
+    <p>No hay roles registrados.</p>
+    {{endifnot hasRoles}}
 </section>

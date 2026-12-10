@@ -235,10 +235,11 @@ class Security extends \Dao\Table
         );
     }
 
-    static public function getAllRoles()
+    static public function getAllRoles(bool $includeInactive = false)
     {
+        $where = $includeInactive ? "" : " WHERE rolesest = 'ACT'";
         return self::obtenerRegistros(
-            "SELECT * FROM roles WHERE rolesest = 'ACT' ORDER BY rolescod;",
+            "SELECT * FROM roles" . $where . " ORDER BY rolescod;",
             array()
         );
     }
@@ -271,7 +272,7 @@ class Security extends \Dao\Table
         return self::obtenerRegistros(
             "SELECT a.`fncod`, b.`fndsc`, b.`fntyp` FROM funciones_roles a
              INNER JOIN funciones b ON b.fncod = a.fncod
-             WHERE a.rolescod = :rolescod AND a.fnrolest = 'ACT'
+             WHERE a.rolescod = :rolescod AND a.fnrolest = 'ACT' AND b.fnest = 'ACT'
              ORDER BY b.fntyp, a.fncod;",
             array("rolescod" => $rolescod)
         );
