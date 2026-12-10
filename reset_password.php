@@ -96,7 +96,7 @@ th{background:#f8f9fa}
 </form>
 <a href="index.php?page=Sec-Login" class="back">Ir al Login</a>
 <table><thead><tr><th>Correo</th><th>Nombre</th><th>Estado</th><th>Rol</th></tr></thead><tbody>
-<?php foreach($usuarios as $u): $roles=[]; foreach(SecurityDao::getRolesByUsuario(intval($u['usercod'])) as $r){$roles[]=$r['rolescod'];} $rt=count($roles)>0?implode(', ',$roles):'Sin rol'; ?>
+<?php foreach($usuarios as $u): $roles=[]; foreach(SecurityDao::getRolesByUsuario($u['usercod']) as $r){$roles[]=$r['rolescod'];} $rt=count($roles)>0?implode(', ',$roles):'Sin rol'; ?>
 <tr><td><?=htmlspecialchars($u['useremail'])?></td><td><?=htmlspecialchars($u['username'])?></td><td><?=htmlspecialchars($u['userest'])?></td><td><?=htmlspecialchars($rt)?></td></tr>
 <?php endforeach; ?>
 </tbody></table>

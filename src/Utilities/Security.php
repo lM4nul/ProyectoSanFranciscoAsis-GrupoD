@@ -36,12 +36,12 @@ class Security {
         }
         return false;
     }
-    public static function getUserId()
+    public static function getUserId(): string
     {
         if (isset($_SESSION["login"])) {
-            return $_SESSION["login"]["userId"];
+            return (string) $_SESSION["login"]["userId"];
         }
-        return 0;
+        return "";
     }
     public static function isAuthorized($userId, $function, $type = 'FNC'):bool
     {

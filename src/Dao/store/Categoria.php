@@ -6,7 +6,7 @@ use Dao\Table;
 
 const CATEGORIA_SELECT_ALL = "SELECT `catcod`,`catnombre` FROM `categoria`";
 const CATEGORIA_SELECT_BY_ID = "SELECT `catcod`,`catnombre` FROM `categoria` where `catcod` = :catcod;";
-const CATEGORIA_INSERT = "insert into `categoria` ( `catnombre`) values (:catnombre);";
+const CATEGORIA_INSERT = "insert into `categoria` ( `catcod`, `catnombre`) values (:catcod, :catnombre);";
 const CATEGORIA_UPDATE = "update `categoria` set `catnombre` = :catnombre where `catcod` = :catcod;";
 const CATEGORIA_DELETE = "delete from `categoria` where `catcod` = :catcod;";
 const CATEGORIA_SELECT_PRODUCTOS_COUNT = "SELECT COUNT(`p`.`prodcod`) AS `total` FROM `producto` `p` WHERE `p`.`catcod` = :catcod;";
@@ -29,7 +29,7 @@ class Categoria extends Table
            CATEGORIA_SELECT_ALL,[]     
         );
     }
-    public static function getById(int $catcod)
+    public static function getById(string $catcod)
     {
         return self::obtenerUnRegistro(
             CATEGORIA_SELECT_BY_ID,
@@ -39,11 +39,13 @@ class Categoria extends Table
         );
     }
     public static function new(
+        string $catcod,
         string $catnombre
     ) {
         return self::executeNonQuery(
             CATEGORIA_INSERT,
             [
+                "catcod" => $catcod,
                 "catnombre" => $catnombre
             ]
         );
@@ -51,7 +53,7 @@ class Categoria extends Table
 
     public static function update(
         string $catnombre,
-        int $catcod
+        string $catcod
     ) {
         return self::executeNonQuery(
             CATEGORIA_UPDATE,
@@ -62,7 +64,7 @@ class Categoria extends Table
         );
     }
 
-    public static function delete(int $catcod)
+    public static function delete(string $catcod)
     {
         return self::executeNonQuery(
             CATEGORIA_DELETE,
@@ -72,7 +74,7 @@ class Categoria extends Table
         );
     }
 
-    public static function tieneProductos(int $catcod): bool
+    public static function tieneProductos(string $catcod): bool
     {
         $tmpCount = self::obtenerUnRegistro(
             CATEGORIA_SELECT_PRODUCTOS_COUNT,

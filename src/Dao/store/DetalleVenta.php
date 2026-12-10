@@ -26,7 +26,7 @@ class DetalleVenta extends Table
 
     public static function addDetalle(
         int $ventacod,
-        int $prodcod,
+        string $prodcod,
         string $nombre,
         int $cantidad,
         float $precio,

@@ -75,12 +75,12 @@ class Carretilla extends Table
         throw new \Exception('Not implemented');
     }
 
-    public static function getByUser(int $usercod): array
+    public static function getByUser(string $usercod): array
     {
         return self::obtenerRegistros(STORE_CARRETILLA_SELECT_BY_USER, ["usercod" => $usercod]);
     }
 
-    public static function getItem(int $usercod, int $prodcod, &$conn = null)
+    public static function getItem(string $usercod, string $prodcod, &$conn = null)
     {
         return self::obtenerUnRegistro(STORE_CARRETILLA_SELECT_ITEM, [
             "usercod" => $usercod,
@@ -88,23 +88,23 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function getReservedQty(int $prodcod, &$conn = null): int
+    public static function getReservedQty(string $prodcod, &$conn = null): int
     {
         $row = self::obtenerUnRegistro(STORE_CARRETILLA_RESERVED_QTY, ["prodcod" => $prodcod], $conn);
         return ($row !== false && $row !== null) ? intval($row["reserved"]) : 0;
     }
 
-    public static function getProducto(int $prodcod, &$conn = null)
+    public static function getProducto(string $prodcod, &$conn = null)
     {
         return self::obtenerUnRegistro(STORE_CARRETILLA_PRODUCTO, ["prodcod" => $prodcod], $conn);
     }
 
-    public static function getProductoForUpdate(int $prodcod, &$conn = null)
+    public static function getProductoForUpdate(string $prodcod, &$conn = null)
     {
         return self::obtenerUnRegistro(STORE_CARRETILLA_PRODUCTO_FOR_UPDATE, ["prodcod" => $prodcod], $conn);
     }
 
-    public static function getDisponible(int $prodcod, &$conn = null): int
+    public static function getDisponible(string $prodcod, &$conn = null): int
     {
         $producto = self::getProducto($prodcod, $conn);
         if ($producto === false || $producto === null) {
@@ -116,8 +116,8 @@ class Carretilla extends Table
     }
 
     public static function addOrUpdate(
-        int $usercod,
-        int $prodcod,
+        string $usercod,
+        string $prodcod,
         int $ctd,
         float $prc,
         string $fching,
@@ -138,7 +138,7 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function updateQty(int $usercod, int $prodcod, int $ctd, string $expira, &$conn = null)
+    public static function updateQty(string $usercod, string $prodcod, int $ctd, string $expira, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_UPDATE_QTY, [
             "usercod" => $usercod,
@@ -148,7 +148,7 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function remove(int $usercod, int $prodcod, &$conn = null)
+    public static function remove(string $usercod, string $prodcod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_DELETE, [
             "usercod" => $usercod,
@@ -156,32 +156,32 @@ class Carretilla extends Table
         ], $conn);
     }
 
-    public static function clear(int $usercod, &$conn = null)
+    public static function clear(string $usercod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_CLEAR, ["usercod" => $usercod], $conn);
     }
 
-    public static function expireForUser(int $usercod, &$conn = null)
+    public static function expireForUser(string $usercod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_EXPIRE_USER, ["usercod" => $usercod], $conn);
     }
 
-    public static function markConfirmedByUser(int $usercod, &$conn = null)
+    public static function markConfirmedByUser(string $usercod, &$conn = null)
     {
         return self::executeNonQuery(STORE_CARRETILLA_CONFIRM_USER, ["usercod" => $usercod], $conn);
     }
 
-    public static function getTotal(int $usercod): float
+    public static function getTotal(string $usercod): float
     {
         $row = self::obtenerUnRegistro(STORE_CARRETILLA_TOTAL, ["usercod" => $usercod]);
         return ($row !== false && $row !== null) ? floatval($row["total"]) : 0.0;
     }
 
-    public static function decreaseStock(int $prodcod, int $ctd, &$conn = null): bool
+    public static function decreaseStock(string $prodcod, int $ctd, &$conn = null): bool
     {
         $activeConn = ($conn !== null) ? $conn : self::getConn();
         $stmt = $activeConn->prepare(STORE_CARRETILLA_DECREASE_STOCK);
-        $stmt->bindValue(":prodcod", $prodcod, \PDO::PARAM_INT);
+        $stmt->bindValue(":prodcod", $prodcod, \PDO::PARAM_STR);
         $stmt->bindValue(":crrctd", $ctd, \PDO::PARAM_INT);
         $stmt->bindValue(":crrctd_chk", $ctd, \PDO::PARAM_INT);
         $stmt->execute();

@@ -119,6 +119,39 @@ abstract class Table
             return array();
         }
     }
+
+    protected static function insertWithSequentialCode(
+        string $table,
+        string $column,
+        string $prefix,
+        string $sql,
+        array $params
+    ): bool {
+        $conn = self::getConn();
+        $lockName = $conn->query("SELECT DATABASE()")->fetchColumn() . "." . $column;
+        $lockParams = ["lockName" => $lockName];
+        $lock = self::obtenerUnRegistro("SELECT GET_LOCK(:lockName, 5) AS acquired", $lockParams, $conn);
+        if ((int) $lock["acquired"] !== 1) {
+            throw new \RuntimeException("No se pudo reservar un código para " . $table);
+        }
+
+        try {
+            $last = self::obtenerUnRegistro(
+                "SELECT COALESCE(MAX(CAST(SUBSTRING(`$column`, 8) AS UNSIGNED)), 0) AS lastCode
+                 FROM `$table` WHERE `$column` REGEXP :pattern",
+                ["pattern" => "^" . $prefix . "-[0-9]{4,13}$"],
+                $conn
+            );
+            $next = (int) $last["lastCode"] + 1;
+            if ($next > 9999999999999) {
+                throw new \OverflowException("Se agotaron los códigos para " . $table);
+            }
+            $params[$column] = $prefix . "-" . str_pad((string) $next, 4, "0", STR_PAD_LEFT);
+            return self::executeNonQuery($sql, $params, $conn);
+        } finally {
+            self::obtenerUnRegistro("SELECT RELEASE_LOCK(:lockName)", $lockParams, $conn);
+        }
+    }
 }
 
 ?>

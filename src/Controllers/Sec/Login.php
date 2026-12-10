@@ -30,7 +30,7 @@ class Login extends \Controllers\PublicController
                         $this->hasError = true;
                         error_log(
                             sprintf(
-                                "ERROR: %d %s tiene cuenta con estado %s",
+                                "ERROR: %s %s tiene cuenta con estado %s",
                                 $dbUser["usercod"],
                                 $dbUser["useremail"],
                                 $dbUser["userest"]
@@ -42,7 +42,7 @@ class Login extends \Controllers\PublicController
                         $this->hasError = true;
                         error_log(
                             sprintf(
-                                "ERROR: %d %s contraseña incorrecta",
+                                "ERROR: %s %s contraseña incorrecta",
                                 $dbUser["usercod"],
                                 $dbUser["useremail"]
                             )

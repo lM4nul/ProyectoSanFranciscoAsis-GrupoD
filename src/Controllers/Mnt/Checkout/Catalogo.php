@@ -17,7 +17,7 @@ class Catalogo extends PublicController
 
         // Determinar si el usuario tiene rol INV (solo ver, no agregar al carrito)
         $isInventario = false;
-        if ($isLogged && $usercod > 0) {
+        if ($isLogged) {
             $isInventario = SecurityDao::isUsuarioInRol($usercod, "INV");
         }
 
@@ -31,7 +31,7 @@ class Catalogo extends PublicController
             if (isset($producto["prodest"]) && $producto["prodest"] !== "ACT") {
                 continue;
             }
-            $prodcod = intval($producto["prodcod"]);
+            $prodcod = (string) $producto["prodcod"];
             $reservado = CarretillaDao::getReservedQty($prodcod);
             $disponible = intval($producto["prodstock"]) - $reservado;
             if ($disponible < 0) {
@@ -55,7 +55,9 @@ class Catalogo extends PublicController
         $viewData["xsftoken"] = $this->generarXsrfToken();
         $viewData["isLogged"] = $isLogged;
         $viewData["showLoginMsg"] = !$isLogged;
-        $viewData["showAgregarColumna"] = !$isInventario;
+        // La columna "Agregar a carretilla" se desactiva para todos los usuarios
+        // (admin y sin sesión). El carrito se gestiona desde el menú/Carretilla.
+        $viewData["showAgregarColumna"] = false;
         \Utilities\Site::addLink("public/css/productos.css");
         Renderer::render("mnt/checkout/catalogo", $viewData);
     }

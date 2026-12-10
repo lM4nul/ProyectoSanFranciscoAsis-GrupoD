@@ -1,7 +1,9 @@
 <section class="WWTable" tabindex="0" aria-labelledby="catalog-title">
     <div class="catalog-heading">
         <h1 id="catalog-title">Catálogo de productos</h1>
+        {{if isLogged}}
         <a class="store-button store-button-secondary" href="index.php?page=Mnt-Checkout-Cart">Ver carretilla ({{cartItemCount}})</a>
+        {{endif isLogged}}
     </div>
     {{if showLoginMsg}}
     <p>Para agregar productos a la carretilla y comprar, <a href="index.php?page=Sec_Login">inicia sesión</a>.</p>
