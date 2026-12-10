@@ -28,10 +28,12 @@ class CartRemove extends PublicController
 
         $usercod = Security::getUserId();
         $prodcod = (string) ($_POST["prodcod"] ?? "");
-        if (preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod)) {
-            CarretillaDao::remove($usercod, $prodcod);
+        if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod)) {
+            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Código de producto inválido.");
+            return;
         }
 
+        CarretillaDao::remove($usercod, $prodcod);
         Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Producto eliminado de la carretilla.");
     }
 }

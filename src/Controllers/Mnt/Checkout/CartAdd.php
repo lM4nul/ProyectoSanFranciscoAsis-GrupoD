@@ -37,6 +37,13 @@ class CartAdd extends PublicController
         }
 
         try {
+            if (!CarretillaDao::hasTextCodes()) {
+                Site::redirectToWithMsg(
+                    "index.php?page=Mnt-Checkout-Catalogo",
+                    "La carretilla requiere la migración 07 de códigos antes de agregar productos."
+                );
+                return;
+            }
             $conn = \Dao\Dao::getConn();
             $conn->beginTransaction();
 

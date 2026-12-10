@@ -53,7 +53,8 @@ class Catalogo extends PublicController
         $viewData["xsftoken"] = $this->generarXsrfToken();
         $viewData["isLogged"] = $isLogged;
         $viewData["showLoginMsg"] = !$isLogged;
-        $viewData["showAgregarColumna"] = false;
+        $viewData["showAgregarColumna"] = !$isInventario;
+        $viewData["columnasCatalogo"] = $isInventario ? 6 : 7;
         \Utilities\Site::addLink("public/css/productos.css");
         Renderer::render("mnt/checkout/catalogo", $viewData);
     }

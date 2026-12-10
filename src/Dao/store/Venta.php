@@ -26,7 +26,7 @@ const STORE_VENTA_REPORT = "SELECT v.`ventacod`, v.`ventafch`, v.`ventatotal`, v
     (SELECT GROUP_CONCAT(CONCAT(d.`detallenombre`, ' x', d.`detallecantidad`) SEPARATOR ', ')
        FROM `detalle_venta` d WHERE d.`ventacod` = v.`ventacod`) AS `productos`
     FROM `venta` v
-    INNER JOIN `usuario` u ON u.`usercod` = v.`usercod`
+    INNER JOIN `usuario` u ON u.`usercod` = CAST(v.`usercod` AS CHAR)
     WHERE (:desde = '' OR DATE(v.`ventafch`) >= :desde)
       AND (:hasta = '' OR DATE(v.`ventafch`) <= :hasta)
       AND (:estado = '' OR v.`ventaest` = :estado)
@@ -42,7 +42,7 @@ const STORE_VENTA_REPORT_PRODUCTOS = "SELECT d.`prodcod`,
     SUM(d.`detallesubtotal`) AS `subtotal`
     FROM `detalle_venta` d
     INNER JOIN `venta` v ON v.`ventacod` = d.`ventacod`
-    LEFT JOIN `producto` p ON p.`prodcod` = d.`prodcod`
+    LEFT JOIN `producto` p ON p.`prodcod` = CAST(d.`prodcod` AS CHAR)
     WHERE (:desde = '' OR DATE(v.`ventafch`) >= :desde)
       AND (:hasta = '' OR DATE(v.`ventafch`) <= :hasta)
       AND (:estado = '' OR v.`ventaest` = :estado)
