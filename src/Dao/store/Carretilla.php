@@ -7,16 +7,16 @@ use Dao\Table;
 const STORE_CARRETILLA_SELECT_BY_USER = "SELECT c.`usercod`, c.`prodcod`, c.`crrctd`, c.`crrprc`, c.`crrfching`, c.`crrexpira`, c.`crrest`,
     p.`prodnombre`, p.`prodimagen`, p.`prodstock`, p.`prodprecio` AS `prodprecioactual`, p.`prodest`
     FROM `carretilla` c
-    INNER JOIN `producto` p ON c.`prodcod` = p.`prodcod`
-    WHERE c.`usercod` = :usercod AND c.`crrest` = 'ACT' AND c.`crrexpira` > NOW();";
+    INNER JOIN `producto` p ON CAST(c.`prodcod` AS CHAR) = p.`prodcod`
+    WHERE CAST(c.`usercod` AS CHAR) = :usercod AND c.`crrest` = 'ACT' AND c.`crrexpira` > NOW();";
 
 const STORE_CARRETILLA_SELECT_ITEM = "SELECT `usercod`, `prodcod`, `crrctd`, `crrprc`, `crrfching`, `crrexpira`, `crrest`
     FROM `carretilla`
-    WHERE `usercod` = :usercod AND `prodcod` = :prodcod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND CAST(`prodcod` AS CHAR) = :prodcod;";
 
 const STORE_CARRETILLA_RESERVED_QTY = "SELECT IFNULL(SUM(`crrctd`), 0) AS `reserved`
     FROM `carretilla`
-    WHERE `prodcod` = :prodcod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
+    WHERE CAST(`prodcod` AS CHAR) = :prodcod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
 const STORE_CARRETILLA_PRODUCTO_FOR_UPDATE = "SELECT `prodcod`, `prodnombre`, `prodprecio`, `prodstock`, `prodest`
     FROM `producto`
@@ -39,25 +39,25 @@ const STORE_CARRETILLA_INSERT = "INSERT INTO `carretilla`
 
 const STORE_CARRETILLA_UPDATE_QTY = "UPDATE `carretilla`
     SET `crrctd` = :crrctd, `crrexpira` = :crrexpira, `crrest` = 'ACT'
-    WHERE `usercod` = :usercod AND `prodcod` = :prodcod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND CAST(`prodcod` AS CHAR) = :prodcod;";
 
 const STORE_CARRETILLA_DELETE = "DELETE FROM `carretilla`
-    WHERE `usercod` = :usercod AND `prodcod` = :prodcod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND CAST(`prodcod` AS CHAR) = :prodcod;";
 
 const STORE_CARRETILLA_CLEAR = "DELETE FROM `carretilla`
-    WHERE `usercod` = :usercod;";
+    WHERE CAST(`usercod` AS CHAR) = :usercod;";
 
 const STORE_CARRETILLA_EXPIRE_USER = "UPDATE `carretilla`
     SET `crrest` = 'EXP'
-    WHERE `usercod` = :usercod AND `crrest` = 'ACT' AND `crrexpira` <= NOW();";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND `crrest` = 'ACT' AND `crrexpira` <= NOW();";
 
 const STORE_CARRETILLA_CONFIRM_USER = "UPDATE `carretilla`
     SET `crrest` = 'CNF'
-    WHERE `usercod` = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
 const STORE_CARRETILLA_TOTAL = "SELECT IFNULL(SUM(`crrctd` * `crrprc`), 0) AS `total`
     FROM `carretilla`
-    WHERE `usercod` = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
+    WHERE CAST(`usercod` AS CHAR) = :usercod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
 const STORE_CARRETILLA_DECREASE_STOCK = "UPDATE `producto`
     SET `prodstock` = `prodstock` - :crrctd
@@ -73,6 +73,17 @@ class Carretilla extends Table
     private function __clone()
     {
         throw new \Exception('Not implemented');
+    }
+
+    public static function hasTextCodes(): bool
+    {
+        $columns = self::obtenerUnRegistro(
+            "SELECT COUNT(*) AS total FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'carretilla'
+               AND COLUMN_NAME IN ('usercod', 'prodcod') AND DATA_TYPE = 'varchar'",
+            []
+        );
+        return (int) $columns["total"] === 2;
     }
 
     public static function getByUser(string $usercod): array

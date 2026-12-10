@@ -32,7 +32,7 @@
                 <td>{{prodprecio}}</td>
                 <td>{{disponible}}</td>
                 <td>{{requiereRecetaTxt}}</td>
-                {{if showAgregarColumna}}
+                {{if ~showAgregarColumna}}
                 <td>
                     {{if canAdd}}
                     <form action="index.php?page=Mnt-Checkout-CartAdd" method="post">
@@ -49,13 +49,13 @@
                     <span>Sin stock</span>
                     {{endifnot hayStock}}
                 </td>
-                {{endif showAgregarColumna}}
+                {{endif ~showAgregarColumna}}
             </tr>
             {{endfor productos}}
             {{endif hasProductos}}
             {{ifnot hasProductos}}
             <tr>
-                <td colspan="7">No hay productos disponibles.</td>
+                <td colspan="{{columnasCatalogo}}">No hay productos disponibles.</td>
             </tr>
             {{endifnot hasProductos}}
         </tbody>
