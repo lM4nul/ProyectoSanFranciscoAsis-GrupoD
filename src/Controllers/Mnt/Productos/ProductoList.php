@@ -16,7 +16,7 @@ class ProductoList extends PrivateController
         $productos = ProductoDao::getAll();
         $tmp = array();
         foreach ($productos as $producto) {
-            $prodcod = intval($producto["prodcod"]);
+            $prodcod = (string) $producto["prodcod"];
             $reservado = CarretillaDao::getReservedQty($prodcod);
             $stockReal = intval($producto["prodstock"]);
             $disponible = $stockReal - $reservado;

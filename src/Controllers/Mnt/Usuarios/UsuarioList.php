@@ -16,7 +16,7 @@ class UsuarioList extends PrivateController
         $tmp = array();
         foreach (SecurityDao::getUsuarios() as $usuario) {
             $roles = array();
-            foreach (SecurityDao::getRolesByUsuario(intval($usuario["usercod"])) as $rol) {
+            foreach (SecurityDao::getRolesByUsuario($usuario["usercod"]) as $rol) {
                 $roles[] = $rol["rolescod"];
             }
             $usuario["rolesTxt"] = count($roles) > 0 ? implode(", ", $roles) : "Sin rol";

@@ -8,7 +8,7 @@
         <input type="hidden" name="xsftoken" value="{{xsftoken}}" />
         <div class="row my-3">
             <label class="col-12 col-m-5 col-l-4" for="catcod">Código de Categoría</label>
-            <input {{readonly}} class="col-12 col-m-7 col-l-8" type="number" name="catcod" value="{{catcod}}"
+            <input {{readonly}} class="col-12 col-m-7 col-l-8" type="text" name="catcod" value="{{catcod}}"
                 id="catcod" />
         </div>
         <div class="row my-3">

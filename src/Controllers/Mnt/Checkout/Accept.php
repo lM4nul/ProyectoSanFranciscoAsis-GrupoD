@@ -35,7 +35,7 @@ class Accept extends PublicController
         }
 
         $venta = VentaDao::getById($ventacod);
-        if ($venta === false || $venta === null || intval($venta["usercod"]) !== $usercod) {
+        if ($venta === false || $venta === null || (string) $venta["usercod"] !== $usercod) {
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Catalogo", "La orden no existe o no pertenece al usuario.");
             return;
         }
@@ -53,7 +53,7 @@ class Accept extends PublicController
         Renderer::render("mnt/checkout/accept", $viewData);
     }
 
-    private function procesarRetornoPayPal(int $usercod, string $token): void
+    private function procesarRetornoPayPal(string $usercod, string $token): void
     {
         $sessionOrderId = $_SESSION["orderid"] ?? "";
         if ($sessionOrderId === "" || $token !== $sessionOrderId) {
@@ -87,7 +87,7 @@ class Accept extends PublicController
             $lineas = array();
 
             foreach ($items as $item) {
-                $prodcod = intval($item["prodcod"]);
+                $prodcod = (string) $item["prodcod"];
                 $ctd = intval($item["crrctd"]);
                 $precio = floatval($item["crrprc"]);
                 $producto = CarretillaDao::getProductoForUpdate($prodcod, $conn);
@@ -143,12 +143,12 @@ class Accept extends PublicController
         }
     }
 
-    private static function clearConfirmed(int $usercod, &$conn = null): void
+    private static function clearConfirmed(string $usercod, &$conn = null): void
     {
         $sql = "DELETE FROM `carretilla` WHERE `usercod` = :usercod AND `crrest` = 'CNF';";
         $activeConn = ($conn !== null) ? $conn : \Dao\Dao::getConn();
         $stmt = $activeConn->prepare($sql);
-        $stmt->bindValue(":usercod", $usercod, \PDO::PARAM_INT);
+        $stmt->bindValue(":usercod", $usercod, \PDO::PARAM_STR);
         $stmt->execute();
     }
 }

@@ -27,8 +27,8 @@ class CartRemove extends PublicController
         }
 
         $usercod = Security::getUserId();
-        $prodcod = intval($_POST["prodcod"] ?? 0);
-        if ($prodcod > 0) {
+        $prodcod = (string) ($_POST["prodcod"] ?? "");
+        if (preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod)) {
             CarretillaDao::remove($usercod, $prodcod);
         }
 

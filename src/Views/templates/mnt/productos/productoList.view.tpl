@@ -19,7 +19,7 @@
                 <th>Imagen</th>
                 <th>Estado</th>
                 <th>
-                    {{if canEdit}}<a href="index.php?page=Mnt-Productos-ProductoForm&mode=INS">Nuevo</a>{{endif canEdit}}
+                    {{if canEdit}}<a class="btn btn-nuevo" href="index.php?page=Mnt-Productos-ProductoForm&mode=INS">Nuevo producto</a>{{endif canEdit}}
                 </th>
             </tr>
         </thead>

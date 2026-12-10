@@ -18,8 +18,8 @@ class Ventas extends PrivateController
             "desde" => $_GET["desde"] ?? "",
             "hasta" => $_GET["hasta"] ?? "",
             "estado" => $_GET["estado"] ?? "",
-            "prodcod" => intval($_GET["prodcod"] ?? 0),
-            "usercod" => intval($_GET["usercod"] ?? 0)
+            "prodcod" => (string) ($_GET["prodcod"] ?? ""),
+            "usercod" => (string) ($_GET["usercod"] ?? "")
         );
 
         $ventas = VentaDao::getReporte($filtros);
@@ -45,7 +45,7 @@ class Ventas extends PrivateController
             $productoOptions[] = array(
                 "prodcod" => $producto["prodcod"],
                 "prodnombre" => $producto["prodnombre"],
-                "selectedAttr" => intval($producto["prodcod"]) === $filtros["prodcod"] ? "selected" : ""
+                "selectedAttr" => $producto["prodcod"] === $filtros["prodcod"] ? "selected" : ""
             );
         }
 
@@ -54,7 +54,7 @@ class Ventas extends PrivateController
             $usuarioOptions[] = array(
                 "usercod" => $usuario["usercod"],
                 "useremail" => $usuario["useremail"],
-                "selectedAttr" => intval($usuario["usercod"]) === $filtros["usercod"] ? "selected" : ""
+                "selectedAttr" => $usuario["usercod"] === $filtros["usercod"] ? "selected" : ""
             );
         }
 

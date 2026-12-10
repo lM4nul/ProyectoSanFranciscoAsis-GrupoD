@@ -17,8 +17,8 @@ class ProductoForm extends PrivateController
 {
     private $viewData = [];
 
-    private $prodcod = 0;
-    private $catcod = 0;
+    private $prodcod = "";
+    private $catcod = "";
     private $prodnombre = "";
     private $proddescripcion = "";
     private $prodprincipio = "";
@@ -88,10 +88,10 @@ class ProductoForm extends PrivateController
             if ($tmpProdcod === "NA") {
                 $this->registerError("El Código del Producto no fue enviado este formulario", true);
             }
-            if (!is_numeric($tmpProdcod)) {
+            if (!is_string($tmpProdcod) || !preg_match('/^CODPRO-[0-9]{4,13}$/D', $tmpProdcod)) {
                 $this->registerError("El Código del Producto no es válido", true);
             }
-            $this->prodcod = intval($tmpProdcod);
+            $this->prodcod = $tmpProdcod;
             $tmpProductoRow = ProductoDao::getById($this->prodcod);
             if (!$tmpProductoRow) {
                 $tmpProductoRow = [];
@@ -116,8 +116,8 @@ class ProductoForm extends PrivateController
     private function getPostBody(): void
     {
         $this->validateXsfToken($_POST["xsftoken"] ?? "");
-        $this->prodcod = intval($_POST["prodcod"] ?? "0");
-        $this->catcod = intval($_POST["catcod"] ?? "0");
+        $this->prodcod = (string) ($_POST["prodcod"] ?? "");
+        $this->catcod = trim((string) ($_POST["catcod"] ?? ""));
         $this->prodnombre = $this->xss($_POST["prodnombre"] ?? "");
         $this->proddescripcion = $this->xss($_POST["proddescripcion"] ?? "");
         $this->prodprincipio = $this->xss($_POST["prodprincipio"] ?? "");
@@ -131,7 +131,7 @@ class ProductoForm extends PrivateController
     private function validatePostBody(): bool
     {
         if ($this->mode === "DEL") {
-            if ($this->prodcod <= 0) {
+            if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $this->prodcod)) {
                 $this->registerError("El Código del Producto no es válido", true);
             }
             if (ProductoDao::enUso($this->prodcod)) {
@@ -140,7 +140,7 @@ class ProductoForm extends PrivateController
             return !$this->hasErrors;
         }
 
-        if ($this->catcod <= 0) {
+        if ($this->catcod === "") {
             $this->registerError("El Código de Categoría es requerido", true);
         }
 
