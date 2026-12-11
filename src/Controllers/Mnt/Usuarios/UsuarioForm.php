@@ -29,7 +29,14 @@ class UsuarioForm extends PrivateController
     public function run(): void
     {
         $this->getQueryParams();
+        if ($this->mode !== "DSP" && (!$this->isFeatureAutorized("USR_EDIT") ||
+            !\Utilities\Security::isInRol(\Utilities\Security::getUserId(), "ADM"))) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if ($this->isPostBack()) {
+            if (!$this->isFeatureAutorized("USR_EDIT")) {
+                throw new \Controllers\PrivateNoAuthException();
+            }
             $this->getPostBody();
             if ($this->validate() && $this->save()) {
                 return;
@@ -81,6 +88,9 @@ class UsuarioForm extends PrivateController
             $this->fail("Solicitud inválida. Intente de nuevo.", true);
         }
         $this->mode = $_POST["mode"] ?? "INS";
+        if (!in_array($this->mode, ["INS", "UPD"], true)) {
+            $this->fail("Modo no válido para guardar usuarios", true);
+        }
         $this->usercod = (string) ($_POST["usercod"] ?? $_GET["usercod"] ?? "");
         $this->useremail = $this->xss($_POST["txtEmail"] ?? "");
         $this->username = $this->xss($_POST["txtUsername"] ?? "");
@@ -114,6 +124,23 @@ class UsuarioForm extends PrivateController
             $this->passwordError = Validators::GetPasswordRequirements();
             return false;
         }
+        $activeRoles = array_column(SecurityDao::getAllRoles(), "rolescod");
+        if (!is_array($this->rolesSeleccionados) ||
+            array_filter($this->rolesSeleccionados, static function ($role) use ($activeRoles) {
+                return !is_string($role) || !in_array($role, $activeRoles, true);
+            })) {
+            $this->fail("Selecciona roles activos y válidos.");
+            return false;
+        }
+        if (!\Utilities\Security::isInRol(\Utilities\Security::getUserId(), "ADM")) {
+            $this->fail("Solo el administrador puede gestionar usuarios y sus roles.");
+            return false;
+        }
+        if ($this->mode === "UPD" && $this->usercod === (string) \Utilities\Security::getUserId()
+            && ($this->userest !== "ACT" || !in_array("ADM", $this->rolesSeleccionados, true))) {
+            $this->fail("Tu cuenta debe conservar el estado activo y el rol Administrador.");
+            return false;
+        }
         if (SecurityDao::emailExists($this->useremail, $this->usercod)) {
             $this->fail("Ya existe otro usuario con ese correo");
             return false;
@@ -123,12 +150,32 @@ class UsuarioForm extends PrivateController
 
     private function save(): bool
     {
+        $connection = \Dao\Dao::getConn();
+        $connection->beginTransaction();
+        try {
+            if (!$this->persist()) {
+                $connection->rollBack();
+                return false;
+            }
+            $connection->commit();
+        } catch (\Throwable $error) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            throw $error;
+        }
+        \Utilities\Nav::invalidateNavData();
+        Site::redirectToWithMsg(
+            USUARIO_FORM_LIST_URL,
+            $this->mode === "INS" ? "Usuario creado satisfactoriamente" : "Usuario actualizado satisfactoriamente"
+        );
+        return true;
+    }
+
+    private function persist(): bool
+    {
         if (!$this->isFeatureAutorized("USR_EDIT")) {
             $this->fail("No tiene permiso para modificar usuarios", true);
-            return false;
-        }
-        if (!SecurityDao::roleUserCodeIsText()) {
-            $this->fail("La tabla de roles requiere la migración de códigos de usuario.");
             return false;
         }
         if ($this->mode === "INS") {
@@ -139,7 +186,7 @@ class UsuarioForm extends PrivateController
             $row = SecurityDao::getUsuarioByEmail($this->useremail);
             $this->usercod = $row["usercod"];
         } else {
-            if (!preg_match('/^CODUSU-[0-9]{4,13}$/D', $this->usercod)) {
+            if (!preg_match('/^(?:CODUSU-[0-9]{4,13}|[1-9][0-9]{0,18})$/D', $this->usercod)) {
                 $this->fail("Código de usuario inválido", true);
                 return false;
             }
@@ -161,32 +208,17 @@ class UsuarioForm extends PrivateController
             }
         }
 
-        $currentUserId = \Utilities\Security::getUserId();
-        $currentUserRoles = SecurityDao::getRolesByUsuario($currentUserId);
-        $currentRoleCodes = array_column($currentUserRoles, 'rolescod');
-
-        $rolesImportantes = array("ADM", "INV", "CONS");
-        $tieneRolesImportantes = array_intersect($this->rolesSeleccionados, $rolesImportantes);
-
-        if (!empty($tieneRolesImportantes) && !in_array("ADM", $currentRoleCodes, true)) {
-            $this->fail("Solo el administrador puede asignar roles importantes (ADM, INV, CONS)", true);
-            return false;
-        }
-
         if (!SecurityDao::setRolesToUser($this->usercod, $this->rolesSeleccionados)) {
             $this->fail("No se pudieron guardar los roles del usuario.");
             return false;
         }
-        \Utilities\Nav::invalidateNavData();
-        Site::redirectToWithMsg(
-            USUARIO_FORM_LIST_URL,
-            $this->mode === "INS" ? "Usuario creado satisfactoriamente" : "Usuario actualizado satisfactoriamente"
-        );
         return true;
     }
 
     private function prepareViewData(): array
     {
+        $canEdit = $this->isFeatureAutorized("USR_EDIT") && \Utilities\Security::isInRol(\Utilities\Security::getUserId(), "ADM");
+        $readOnly = $this->mode === "DSP" || !$canEdit;
         $estados = array();
         foreach (array("ACT" => "Activo", "INA" => "Inactivo", "BLQ" => "Bloqueado", "SUS" => "Suspendido") as $cod => $dsc) {
             $estados[] = array(
@@ -204,7 +236,7 @@ class UsuarioForm extends PrivateController
                 "checkedAttr" => in_array($rol["rolescod"], $this->rolesSeleccionados, true) ? "checked" : ""
             );
         }
-        $modeDscArr = array("INS" => "Crear", "UPD" => "Editar", "DSP" => "Ver / Editar");
+        $modeDscArr = array("INS" => "Crear", "UPD" => "Editar", "DSP" => "Detalle");
 
         return array(
             "mode" => $this->mode,
@@ -217,12 +249,12 @@ class UsuarioForm extends PrivateController
             "roles" => $roles,
             "error" => $this->error,
             "passwordError" => $this->passwordError,
-            "canEdit" => $this->isFeatureAutorized("USR_EDIT"),
-            "showGuardar" => $this->isFeatureAutorized("USR_EDIT"),
-            "soloLectura" => !$this->isFeatureAutorized("USR_EDIT"),
+            "canEdit" => $canEdit,
+            "showGuardar" => !$readOnly,
+            "soloLectura" => $readOnly,
             "isINS" => ($this->mode === "INS"),
-            "isUPD" => ($this->mode !== "INS" && $this->isFeatureAutorized("USR_EDIT")),
-            "isDSP" => ($this->mode === "DSP" && !$this->isFeatureAutorized("USR_EDIT")),
+            "isUPD" => ($this->mode === "UPD" && !$readOnly),
+            "isDSP" => ($this->mode === "DSP"),
             "xsftoken" => hash("sha256", USUARIO_FORM_XSF_SEED . session_id())
         );
     }

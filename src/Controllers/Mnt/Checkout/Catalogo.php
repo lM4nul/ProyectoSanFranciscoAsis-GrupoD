@@ -3,7 +3,6 @@
 namespace Controllers\Mnt\Checkout;
 
 use Controllers\PublicController;
-use Dao\Security\Security as SecurityDao;
 use Dao\Store\Carretilla as CarretillaDao;
 use Dao\Store\Producto as ProductoDao;
 use Views\Renderer;
@@ -15,12 +14,9 @@ class Catalogo extends PublicController
         $usercod = \Utilities\Security::getUserId();
         $isLogged = \Utilities\Security::isLogged();
 
-        $isInventario = false;
-        if ($isLogged) {
-            $isInventario = SecurityDao::isUsuarioInRol($usercod, "INV");
-        }
+        $canShop = \Utilities\Security::canShop();
 
-        if ($isLogged) {
+        if ($canShop) {
             CarretillaDao::expireForUser($usercod);
         }
 
@@ -39,7 +35,7 @@ class Catalogo extends PublicController
             $producto["reservado"] = $reservado;
             $producto["disponible"] = $disponible;
             $producto["hayStock"] = $disponible > 0;
-            $producto["canAdd"] = $disponible > 0 && $isLogged && !$isInventario;
+            $producto["canAdd"] = $disponible > 0 && $canShop;
             $producto["loginToBuy"] = $disponible > 0 && !$isLogged;
             $producto["requiereReceta"] = intval($producto["prodrequiereceta"]) === 1;
             $producto["requiereRecetaTxt"] = $producto["requiereReceta"] ? "Sí" : "No";
@@ -49,20 +45,18 @@ class Catalogo extends PublicController
         $viewData = array();
         $viewData["productos"] = $tmp;
         $viewData["hasProductos"] = count($tmp) > 0;
-        $viewData["cartItemCount"] = $isLogged ? count(CarretillaDao::getByUser($usercod)) : 0;
+        $viewData["cartItemCount"] = $canShop ? count(CarretillaDao::getByUser($usercod)) : 0;
         $viewData["xsftoken"] = $this->generarXsrfToken();
         $viewData["isLogged"] = $isLogged;
         $viewData["showLoginMsg"] = !$isLogged;
-        $viewData["showAgregarColumna"] = !$isInventario;
-        $viewData["columnasCatalogo"] = $isInventario ? 6 : 7;
-        \Utilities\Site::addLink("public/css/productos.css");
+        $viewData["showAgregarColumna"] = !$isLogged || $canShop;
+        $viewData["showCart"] = $canShop;
+        $viewData["columnasCatalogo"] = $viewData["showAgregarColumna"] ? 7 : 6;
         Renderer::render("mnt/checkout/catalogo", $viewData);
     }
 
     private function generarXsrfToken(): string
     {
-        $token = bin2hex(random_bytes(16));
-        $_SESSION["CHECKOUT_XSRF_TOKEN"] = $token;
-        return $token;
+        return $_SESSION["CHECKOUT_XSRF_TOKEN"] ??= bin2hex(random_bytes(16));
     }
 }

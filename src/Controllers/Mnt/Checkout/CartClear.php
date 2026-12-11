@@ -15,6 +15,9 @@ class CartClear extends PublicController
             Site::redirectToWithMsg("index.php?page=Sec_Login", "Debe iniciar sesión para modificar la carretilla.");
             return;
         }
+        if (!Security::canShop()) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if (!$this->isPostBack()) {
             Site::redirectTo("index.php?page=Mnt-Checkout-Cart");
             return;

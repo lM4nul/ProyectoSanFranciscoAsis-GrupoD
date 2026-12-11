@@ -12,8 +12,8 @@ class Login extends \Controllers\PublicController
     public function run() :void
     {
         if ($this->isPostBack()) {
-            $this->txtEmail = $_POST["txtEmail"];
-            $this->txtPswd = $_POST["txtPswd"];
+            $this->txtEmail = trim(is_string($_POST["txtEmail"] ?? null) ? $_POST["txtEmail"] : "");
+            $this->txtPswd = is_string($_POST["txtPswd"] ?? null) ? $_POST["txtPswd"] : "";
 
             if (!\Utilities\Validators::IsValidEmail($this->txtEmail)) {
                 $this->errorEmail = "¡Correo no tiene el formato adecuado!";
@@ -74,7 +74,10 @@ class Login extends \Controllers\PublicController
                 }
             }
         }
+        $this->txtEmail = htmlspecialchars($this->txtEmail, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
         $dataView = get_object_vars($this);
+        unset($dataView["txtPswd"]);
+        $dataView["redirto"] = rawurlencode(\Utilities\Context::getContextByKey("redirto"));
         \Views\Renderer::render("security/login", $dataView);
     }
 }

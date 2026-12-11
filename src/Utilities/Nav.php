@@ -15,19 +15,17 @@ class Nav
     }
     public static function setNavContext()
     {
-        $tmpNAVIGATION = Context::getContextByKey("NAVIGATION");
-        if ($tmpNAVIGATION === "") {
-            $tmpNAVIGATION = [];
-            $userID = Security::getUserId();
-            $navigationData = self::getNavFromJson()["private"];
-            foreach ($navigationData as $navEntry) {
-                if (Security::isAuthorized($userID, $navEntry["id"], 'MNU')) {
-                    $tmpNAVIGATION[] = $navEntry;
-                }
+        $items = [];
+        $userID = Security::getUserId();
+        $canShop = Security::canShop();
+        foreach (self::getNavFromJson()["private"] as $navEntry) {
+            if ($navEntry["id"] === "Menu_Carretilla" ? $canShop :
+                Security::isAuthorized($userID, $navEntry["id"], 'MNU')) {
+                $items[] = $navEntry;
             }
-            $saveToSession = intval(Context::getContextByKey("DEVELOPMENT")) !== 1;
-            Context::setContext("NAVIGATION", $tmpNAVIGATION, $saveToSession);
         }
+        Context::setContext("NAVIGATION", $items);
+        unset($_SESSION["NAVIGATION"]);
     }
 
     public static function invalidateNavData()

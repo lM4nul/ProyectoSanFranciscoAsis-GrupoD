@@ -28,7 +28,7 @@
     </table>
 
     <div style="margin-top:16px;">
-        <p><strong>Total a confirmar: {{total}}</strong></p>
+        <p><strong>Total a confirmar: {{total}} USD</strong></p>
         <form action="index.php?page=Mnt-Checkout-Checkout" method="post">
             <input type="hidden" name="xsftoken" value="{{xsftoken}}" />
             <button type="submit">Confirmar compra</button>

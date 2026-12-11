@@ -20,6 +20,9 @@ class Checkout extends PublicController
             return;
         }
 
+        if (!Security::canShop()) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         $usercod = Security::getUserId();
         CarretillaDao::expireForUser($usercod);
 
@@ -44,7 +47,6 @@ class Checkout extends PublicController
         $viewData["hasItems"] = count($tmp) > 0;
         $viewData["total"] = number_format($total, 2, ".", "");
         $viewData["xsftoken"] = $this->generarXsrfToken();
-        Site::addLink("public/css/productos.css");
         Renderer::render("mnt/checkout/checkout", $viewData);
     }
 
@@ -57,6 +59,12 @@ class Checkout extends PublicController
         }
 
         try {
+            $clientId = Context::getContextByKey("PAYPAL_CLIENT_ID");
+            $clientSecret = Context::getContextByKey("PAYPAL_CLIENT_SECRET");
+            if ($clientId === "" || $clientSecret === "") {
+                Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "El pago en línea aún no está configurado.");
+            }
+
             $conn = \Dao\Dao::getConn();
             CarretillaDao::expireForUser($usercod, $conn);
             $items = CarretillaDao::getByUser($usercod);
@@ -67,7 +75,11 @@ class Checkout extends PublicController
             }
 
             $protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https" : "http";
-            $host = $_SERVER['HTTP_HOST'];
+            $host = $_SERVER["SERVER_NAME"];
+            $port = (int) ($_SERVER["SERVER_PORT"] ?? 0);
+            if ($port > 0 && $port !== ($protocol === "https" ? 443 : 80)) {
+                $host .= ":" . $port;
+            }
             $baseDir = str_replace("\\", "/", Context::getContextByKey("BASE_DIR"));
             $baseUrl = rtrim($protocol . "://" . $host . "/" . ltrim($baseDir, "/"), "/");
 
@@ -85,7 +97,7 @@ class Checkout extends PublicController
                 $ctd = intval($item["crrctd"]);
                 $precio = floatval($item["crrprc"]);
 
-                $producto = CarretillaDao::getProductoForUpdate($prodcod, $conn);
+                $producto = CarretillaDao::getProducto($prodcod, $conn);
                 if ($producto === false || $producto === null || $producto["prodest"] !== "ACT") {
                     Site::redirectToWithMsg(
                         "index.php?page=Mnt-Checkout-Cart",
@@ -108,7 +120,7 @@ class Checkout extends PublicController
 
                 $PayPalOrder->addItem(
                     $producto["prodnombre"],
-                    $producto["proddsc"] ?? $producto["prodnombre"],
+                    $producto["proddescripcion"] ?? $producto["prodnombre"],
                     (string)$prodcod,
                     $precio,
                     0,
@@ -134,9 +146,15 @@ class Checkout extends PublicController
                 return;
             }
 
-            $_SESSION["orderid"] = $response->id;
             foreach ($response->links as $link) {
-                if ($link->rel == "approve") {
+                if ($link->rel === "approve" && parse_url($link->href, PHP_URL_SCHEME) === "https"
+                    && in_array(parse_url($link->href, PHP_URL_HOST), ["www.paypal.com", "www.sandbox.paypal.com"], true)) {
+                    $_SESSION["checkout_order"] = [
+                        "id" => $response->id,
+                        "usuario" => $usercod,
+                        "lineas" => CarretillaDao::orderLines($items),
+                        "importe" => $PayPalOrder->getOrder()["purchase_units"][0]["amount"]["value"]
+                    ];
                     Site::redirectTo($link->href);
                     die();
                 }
@@ -145,14 +163,12 @@ class Checkout extends PublicController
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "No se recibió enlace de aprobación de PayPal.");
         } catch (\Throwable $ex) {
             error_log("Error PayPal Checkout: " . $ex->getMessage());
-            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "Error al conectar con PayPal: " . $ex->getMessage());
+            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Checkout", "No se pudo conectar con PayPal. Intenta nuevamente.");
         }
     }
 
     private function generarXsrfToken(): string
     {
-        $token = bin2hex(random_bytes(16));
-        $_SESSION["CHECKOUT_XSRF_TOKEN"] = $token;
-        return $token;
+        return $_SESSION["CHECKOUT_XSRF_TOKEN"] ??= bin2hex(random_bytes(16));
     }
 }

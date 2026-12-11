@@ -18,8 +18,8 @@ class Register extends PublicController
     {
 
         if ($this->isPostBack()) {
-            $this->txtEmail = $_POST["txtEmail"];
-            $this->txtPswd = $_POST["txtPswd"];
+            $this->txtEmail = trim(is_string($_POST["txtEmail"] ?? null) ? $_POST["txtEmail"] : "");
+            $this->txtPswd = is_string($_POST["txtPswd"] ?? null) ? $_POST["txtPswd"] : "";
             if (!(Validators::IsValidEmail($this->txtEmail))) {
                 $this->errorEmail = "El correo no tiene el formato adecuado";
                 $this->hasErrors = true;
@@ -31,16 +31,24 @@ class Register extends PublicController
 
             if (!$this->hasErrors) {
                 try{
-                    if (\Dao\Security\Security::newUsuario($this->txtEmail, $this->txtPswd)) {
-                        \Utilities\Site::redirectToWithMsg("index.php?page=sec_login", "¡Usuario Registrado Satisfactoriamente! (Cliente por defecto)");
+                    if (\Dao\Security\Security::emailExists($this->txtEmail, "")) {
+                        $this->errorEmail = "Ya existe una cuenta con ese correo.";
+                    } elseif (\Dao\Security\Security::newUsuario($this->txtEmail, $this->txtPswd)) {
+                        \Utilities\Site::redirectToWithMsg("index.php?page=Sec_Login", "Usuario registrado. Ya puedes iniciar sesión.");
+                    } else {
+                        $this->errorEmail = "No fue posible registrar la cuenta.";
                     }
-                } catch (Error $ex){
-                    die($ex);
+                } catch (\PDOException $error) {
+                    if ($error->getCode() !== "23000") {
+                        throw $error;
+                    }
+                    $this->errorEmail = "Ya existe una cuenta con ese correo.";
                 }
             }
         }
+        $this->txtEmail = htmlspecialchars($this->txtEmail, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
         $viewData = get_object_vars($this);
+        unset($viewData["txtPswd"]);
         \Views\Renderer::render("security/sigin", $viewData);
     }
 }
-?>

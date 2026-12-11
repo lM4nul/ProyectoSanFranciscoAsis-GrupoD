@@ -14,14 +14,34 @@ class Site
     public static function getPageRequest()
     {
         $pageRequest = Context::getContextByKey("PUBLIC_DEFAULT_CONTROLLER");
-        if (\Utilities\Security::isLogged()) {
+        if (Security::isLogged()) {
+            $user = \Dao\Security\Security::getUsuarioByCod(Security::getUserId());
+            if (!$user || $user["userest"] !== \Dao\Security\Estados::ACTIVO) {
+                Security::logout();
+                Nav::invalidateNavData();
+            }
+        }
+        if (Security::isLogged()) {
             $pageRequest = Context::getContextByKey("PRIVATE_DEFAULT_CONTROLLER");
         }
-        if (isset($_GET["page"])) {
-            $pageRequest = str_replace(array("_", "-", "."), "\\", $_GET["page"]);
+        $requestedPage = $_GET["page"] ?? null;
+        if (is_string($requestedPage) && preg_match('/^[a-z0-9]+(?:[_.-][a-z0-9]+)*$/iD', $requestedPage)) {
+            $pageRequest = str_replace(array("_", "-", "."), "\\", $requestedPage);
         }
-        Context::setArrayToContext($_GET);
-        Context::setContext("request_uri", $_SERVER["REQUEST_URI"]);
+
+        $returnTo = $_GET["redirto"] ?? "";
+        if (is_string($returnTo) && !preg_match('/[\x00-\x20\\\\]/', $returnTo)) {
+            $parts = parse_url($returnTo);
+            $localPath = '/' . trim(Context::getContextByKey("BASE_DIR"), '/') . '/index.php';
+            if ($parts && !isset($parts['scheme']) && !isset($parts['host'])
+                && in_array($parts['path'] ?? '', ['index.php', '/index.php', $localPath], true)
+                && substr($returnTo, 0, 2) !== '//') {
+                Context::setContext("redirto", $returnTo);
+            }
+        }
+        Context::setContext("request_uri", $_SERVER["REQUEST_URI"] ?? "");
+        Context::setContext("siteNotice", htmlspecialchars($_SESSION["siteNotice"] ?? "", ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8"));
+        unset($_SESSION["siteNotice"]);
         return "Controllers\\" . $pageRequest;
     }
     public static function redirectTo($url)
@@ -36,9 +56,8 @@ class Site
     }
     public static function redirectToWithMsg($url, $msg)
     {
-        echo '<script>alert("' . $msg . '");';
-        echo ' window.location.assign("' . $url . '");</script>';
-        die();
+        $_SESSION["siteNotice"] = (string) $msg;
+        self::redirectTo($url);
     }
     public static function addLink($href)
     {
@@ -72,8 +91,8 @@ class Site
     }
     public static function logError($ex, $errorCode)
     {
-        error_log($ex);
+        error_log($ex->getMessage());
         \Utilities\Context::setContext("ERROR_CODE", $errorCode);
-        \Utilities\Context::setContext("ERROR_MSG", $ex);
+        \Utilities\Context::setContext("ERROR_MSG", htmlspecialchars($ex->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8"));
     }
 }

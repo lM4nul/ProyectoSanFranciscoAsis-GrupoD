@@ -40,6 +40,7 @@
     </nav>
   </header>
   <main id="contenido">
+    {{if siteNotice}}<p class="site-notice" role="status">{{siteNotice}}</p>{{endif siteNotice}}
   {{{page_content}}}
   </main>
   <footer>

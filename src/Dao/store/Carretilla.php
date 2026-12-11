@@ -8,7 +8,8 @@ const STORE_CARRETILLA_SELECT_BY_USER = "SELECT c.`usercod`, c.`prodcod`, c.`crr
     p.`prodnombre`, p.`prodimagen`, p.`prodstock`, p.`prodprecio` AS `prodprecioactual`, p.`prodest`
     FROM `carretilla` c
     INNER JOIN `producto` p ON CAST(c.`prodcod` AS CHAR) = p.`prodcod`
-    WHERE CAST(c.`usercod` AS CHAR) = :usercod AND c.`crrest` = 'ACT' AND c.`crrexpira` > NOW();";
+    WHERE CAST(c.`usercod` AS CHAR) = :usercod AND c.`crrest` = 'ACT' AND c.`crrexpira` > NOW()
+    ORDER BY c.`prodcod`";
 
 const STORE_CARRETILLA_SELECT_ITEM = "SELECT `usercod`, `prodcod`, `crrctd`, `crrprc`, `crrfching`, `crrexpira`, `crrest`
     FROM `carretilla`
@@ -18,7 +19,7 @@ const STORE_CARRETILLA_RESERVED_QTY = "SELECT IFNULL(SUM(`crrctd`), 0) AS `reser
     FROM `carretilla`
     WHERE CAST(`prodcod` AS CHAR) = :prodcod AND `crrest` = 'ACT' AND `crrexpira` > NOW();";
 
-const STORE_CARRETILLA_PRODUCTO_FOR_UPDATE = "SELECT `prodcod`, `prodnombre`, `prodprecio`, `prodstock`, `prodest`
+const STORE_CARRETILLA_PRODUCTO_FOR_UPDATE = "SELECT `prodcod`, `prodnombre`, `prodprecio`, `prodstock`, `prodest`, `proddescripcion`
     FROM `producto`
     WHERE `prodcod` = :prodcod
     FOR UPDATE;";
@@ -75,20 +76,21 @@ class Carretilla extends Table
         throw new \Exception('Not implemented');
     }
 
-    public static function hasTextCodes(): bool
+    public static function getByUser(string $usercod, &$conn = null): array
     {
-        $columns = self::obtenerUnRegistro(
-            "SELECT COUNT(*) AS total FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'carretilla'
-               AND COLUMN_NAME IN ('usercod', 'prodcod') AND DATA_TYPE = 'varchar'",
-            []
-        );
-        return (int) $columns["total"] === 2;
+        $sql = STORE_CARRETILLA_SELECT_BY_USER . ($conn !== null ? " FOR UPDATE" : "");
+        return self::obtenerRegistros($sql, ["usercod" => $usercod], $conn);
     }
 
-    public static function getByUser(string $usercod): array
+    public static function orderLines(array $items): array
     {
-        return self::obtenerRegistros(STORE_CARRETILLA_SELECT_BY_USER, ["usercod" => $usercod]);
+        return array_map(static function (array $item): array {
+            return [
+                "prodcod" => (string) $item["prodcod"],
+                "cantidad" => (int) $item["crrctd"],
+                "precio" => number_format((float) $item["crrprc"], 2, ".", "")
+            ];
+        }, $items);
     }
 
     public static function getItem(string $usercod, string $prodcod, &$conn = null)

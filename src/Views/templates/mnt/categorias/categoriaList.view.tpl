@@ -20,9 +20,9 @@
                 <td>{{catnombre}}</td>
                 <td>
                     <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DSP&catcod={{catcod}}">Ver</a>
-                    {{if canEdit}}<br/>
+                    {{if ~canEdit}}<br/>
                     <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=UPD&catcod={{catcod}}">Editar</a><br/>
-                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DEL&catcod={{catcod}}">Eliminar</a>{{endif canEdit}}
+                    <a href="index.php?page=Mnt-Categorias-CategoriaForm&mode=DEL&catcod={{catcod}}">Eliminar</a>{{endif ~canEdit}}
                 </td>
             </tr>
             {{endfor categorias}}

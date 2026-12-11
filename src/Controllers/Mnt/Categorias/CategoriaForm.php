@@ -27,32 +27,6 @@ class CategoriaForm extends PrivateController
         "DEL" => "Eliminar %s - %s"
     ];
 
-    private function generarCodigoCategoria(string $nombre): string
-    {
-        $palabras = explode(" ", trim($nombre));
-        $codigoBase = "";
-
-        foreach ($palabras as $palabra) {
-            if (!empty($palabra)) {
-                $codigoBase .= strtoupper(substr($palabra, 0, 3));
-            }
-        }
-
-        if (empty($codigoBase)) {
-            $codigoBase = "CAT";
-        }
-
-        $codigo = $codigoBase;
-        $contador = 1;
-
-        while (CategoriaDao::getById($codigo)) {
-            $codigo = $codigoBase . $contador;
-            $contador++;
-        }
-
-        return $codigo;
-    }
-
     private $hasErrors = false;
     private $errors = [];
 
@@ -63,6 +37,10 @@ class CategoriaForm extends PrivateController
     {
 
         $this->getQueryParams();
+        $canEdit = $this->isFeatureAutorized("INV_EDIT");
+        if (($this->mode !== "DSP" && !$canEdit) || ($this->mode === "DSP" && $this->isPostBack())) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if ($this->isPostBack()) {
             $this->getPostBody();
             if ($this->validatePostBody()) {
@@ -104,7 +82,7 @@ class CategoriaForm extends PrivateController
             if ($tmpCatcod === "NA") {
                 $this->registerError("El Código de la Categoría no fue enviado este formulario", true);
             }
-            if (!preg_match('/^[A-Z0-9]{3,20}$/', $tmpCatcod)) {
+            if (!is_string($tmpCatcod) || !preg_match('/^(?:[A-Z0-9]{3,20}|[1-9][0-9]{0,18})$/D', $tmpCatcod)) {
                 $this->registerError("El Código de la Categoría no es válido (usa letras y números, ej. ANAL)", true);
             }
             $this->catcod = $tmpCatcod;
@@ -123,7 +101,12 @@ class CategoriaForm extends PrivateController
     private function getPostBody(): void
     {
         $this->validateXsfToken($_POST["xsftoken"] ?? "");
-        $this->catcod = $this->xss($_POST["catcod"] ?? "");
+        if ($this->mode === "INS") {
+            $this->catcod = $this->xss($_POST["catcod"] ?? "");
+        }
+        if ($this->mode === "DEL") {
+            return;
+        }
         $this->catnombre = $this->xss($_POST["catnombre"] ?? "");
     }
     private function validatePostBody(): bool
@@ -138,7 +121,7 @@ class CategoriaForm extends PrivateController
             return !$this->hasErrors;
         }
 
-        if ($this->mode === "INS" || $this->mode === "UPD") {
+        if ($this->mode === "INS" && !CategoriaDao::hasAutomaticCode()) {
             if (Validators::IsEmpty($this->catcod)) {
                 $this->registerError("El Código de la Categoría es requerido", true);
             } elseif (!preg_match('/^[A-Z0-9]{3,20}$/', $this->catcod)) {
@@ -156,9 +139,6 @@ class CategoriaForm extends PrivateController
     {
         switch ($this->mode) {
             case "INS":
-                if (empty($this->catcod) && !empty($this->catnombre)) {
-                    $this->catcod = $this->generarCodigoCategoria($this->catnombre);
-                }
                 if (CategoriaDao::new(
                     $this->catcod,
                     $this->catnombre
@@ -210,6 +190,8 @@ class CategoriaForm extends PrivateController
         );
 
         $this->viewData["catcod"] = $this->catcod;
+        $this->viewData["showCode"] = $this->mode !== "INS" || !CategoriaDao::hasAutomaticCode();
+        $this->viewData["codeReadonly"] = $this->mode !== "INS" ? "readonly" : "";
         $this->viewData["catnombre"] = $this->catnombre;
         $this->viewData["readonly"] = "";
         $this->viewData["showGuardar"] = true;

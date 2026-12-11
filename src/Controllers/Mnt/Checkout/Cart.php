@@ -18,6 +18,9 @@ class Cart extends PublicController
         $total = 0.0;
 
         if ($isLogged) {
+            if (!Security::canShop()) {
+                throw new \Controllers\PrivateNoAuthException();
+            }
             CarretillaDao::expireForUser($usercod);
             $items = CarretillaDao::getByUser($usercod);
             foreach ($items as $item) {
@@ -36,14 +39,11 @@ class Cart extends PublicController
         $viewData["xsftoken"] = $this->generarXsrfToken();
         $viewData["isLogged"] = $isLogged;
         $viewData["showLoginMsg"] = !$isLogged;
-        Site::addLink("public/css/productos.css");
         Renderer::render("mnt/checkout/cart", $viewData);
     }
 
     private function generarXsrfToken(): string
     {
-        $token = bin2hex(random_bytes(16));
-        $_SESSION["CHECKOUT_XSRF_TOKEN"] = $token;
-        return $token;
+        return $_SESSION["CHECKOUT_XSRF_TOKEN"] ??= bin2hex(random_bytes(16));
     }
 }

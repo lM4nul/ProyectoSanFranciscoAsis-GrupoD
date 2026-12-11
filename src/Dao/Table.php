@@ -96,6 +96,18 @@ abstract class Table
         }
     }
 
+    protected static function hasAutoCode(string $table, string $column): bool
+    {
+        $conn = self::getConn();
+        $columnInfo = self::obtenerUnRegistro(
+            "SELECT EXTRA FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND COLUMN_NAME = :column",
+            ["table" => $table, "column" => $column],
+            $conn
+        );
+        return $columnInfo && strpos($columnInfo["EXTRA"], "auto_increment") !== false;
+    }
+
     protected static function insertWithSequentialCode(
         string $table,
         string $column,
@@ -104,6 +116,11 @@ abstract class Table
         array $params
     ): bool {
         $conn = self::getConn();
+        if (self::hasAutoCode($table, $column)) {
+            $params[$column] = null;
+            return self::executeNonQuery($sql, $params, $conn);
+        }
+
         $lockName = $conn->query("SELECT DATABASE()")->fetchColumn() . "." . $column;
         $lockParams = ["lockName" => $lockName];
         $lock = self::obtenerUnRegistro("SELECT GET_LOCK(:lockName, 5) AS acquired", $lockParams, $conn);

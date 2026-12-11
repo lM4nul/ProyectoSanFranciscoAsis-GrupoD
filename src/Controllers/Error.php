@@ -13,7 +13,7 @@ class Error extends PublicController
             case 404:
                 $error_msg = "No se encuentra el recurso solicitado.";
                 break;
-            case $error_code >= 500:
+            case 500:
                 $error_msg = "Algo inesperado ocurrio en nuestro servicio.";
                 break;
         }
