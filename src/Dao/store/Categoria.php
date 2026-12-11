@@ -38,6 +38,11 @@ class Categoria extends Table
             ]
         );
     }
+    public static function hasAutomaticCode(): bool
+    {
+        return self::hasAutoCode("categoria", "catcod");
+    }
+
     public static function new(
         string $catcod,
         string $catnombre
@@ -45,7 +50,7 @@ class Categoria extends Table
         return self::executeNonQuery(
             CATEGORIA_INSERT,
             [
-                "catcod" => $catcod,
+                "catcod" => self::hasAutomaticCode() ? null : $catcod,
                 "catnombre" => $catnombre
             ]
         );

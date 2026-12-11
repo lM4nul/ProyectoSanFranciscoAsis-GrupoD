@@ -15,6 +15,9 @@ class CartRemove extends PublicController
             Site::redirectToWithMsg("index.php?page=Sec_Login", "Debe iniciar sesión para modificar la carretilla.");
             return;
         }
+        if (!Security::canShop()) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if (!$this->isPostBack()) {
             Site::redirectTo("index.php?page=Mnt-Checkout-Cart");
             return;
@@ -27,8 +30,8 @@ class CartRemove extends PublicController
         }
 
         $usercod = Security::getUserId();
-        $prodcod = (string) ($_POST["prodcod"] ?? "");
-        if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod)) {
+        $prodcod = is_string($_POST["prodcod"] ?? null) ? $_POST["prodcod"] : "";
+        if (!preg_match('/^(?:CODPRO-[0-9]{4,13}|[1-9][0-9]{0,18})$/D', $prodcod)) {
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Código de producto inválido.");
             return;
         }

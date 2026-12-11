@@ -5,11 +5,13 @@
     <form class="col-12 col-m-8 offset-m-2 col-l-6 offset-l-3"
         action="{{action}}" method="post">
         <input type="hidden" name="xsftoken" value="{{xsftoken}}" />
+        {{if showCode}}
         <div class="row my-3">
             <label class="col-12 col-m-5 col-l-4" for="catcod">Código de Categoría</label>
-            <input {{readonly}} class="col-12 col-m-7 col-l-8" type="text" name="catcod" value="{{catcod}}"
+            <input {{codeReadonly}} class="col-12 col-m-7 col-l-8" type="text" name="catcod" value="{{catcod}}"
                 id="catcod" placeholder="Ej: ANAL, ANTIB, VIT" />
         </div>
+        {{endif showCode}}
         <div class="row my-3">
             <label class="col-12 col-m-5 col-l-4" for="catnombre">Nombre</label>
             <input {{readonly}} class="col-12 col-m-7 col-l-8" type="text" name="catnombre" value="{{catnombre}}"
@@ -19,7 +21,7 @@
             {{if showGuardar}}
             <button class="col-12 col-m-2 primary" type="submit">Guardar</button>&nbsp;
             {{endif showGuardar}}
-            <button class="col-12 col-m-2" id="btnCancelar">Cancelar</button>
+            <button class="col-12 col-m-2" type="button" id="btnCancelar">Volver</button>
         </div>
     </form>
     <script>

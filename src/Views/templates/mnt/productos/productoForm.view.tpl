@@ -60,7 +60,7 @@
             {{if showGuardar}}
             <button class="col-12 col-m-2 primary" type="submit">Guardar</button>&nbsp;
             {{endif showGuardar}}
-            <button class="col-12 col-m-2" id="btnCancelar">Cancelar</button>
+            <button class="col-12 col-m-2" type="button" id="btnCancelar">Volver</button>
         </div>
     </form>
     <script>

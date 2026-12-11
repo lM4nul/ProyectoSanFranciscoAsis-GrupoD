@@ -1,5 +1,5 @@
 <section class="fullCenter">
-  <form class="grid" method="post" action="index.php?page=sec_login{{if redirto}}&redirto={{redirto}}{{endif redirto}}">
+  <form class="grid" method="post" action="index.php?page=Sec_Login{{if redirto}}&redirto={{redirto}}{{endif redirto}}">
     <section class="depth-1 row col-12 col-m-8 offset-m-2 col-xl-6 offset-xl-3">
       <h1 class="col-12">Iniciar Sesión</h1>
     </section>
@@ -16,7 +16,7 @@
       <div class="row">
         <label class="col-12 col-m-4 flex align-center" for="txtPswd">Contraseña</label>
         <div class="col-12 col-m-8">
-         <input class="width-full" type="password" id="txtPswd" name="txtPswd" value="{{txtPswd}}" />
+         <input class="width-full" type="password" id="txtPswd" name="txtPswd" autocomplete="current-password" />
         </div>
         {{if errorPswd}}
         <div class="error col-12 py-2 col-m-8 offset-m-4">{{errorPswd}}</div>

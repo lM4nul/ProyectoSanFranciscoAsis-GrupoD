@@ -263,22 +263,8 @@ class Security extends \Dao\Table
         );
     }
 
-    static public function roleUserCodeIsText(): bool
-    {
-        $column = self::obtenerUnRegistro(
-            "SELECT DATA_TYPE FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'roles_usuarios' AND COLUMN_NAME = 'usercod'",
-            []
-        );
-        return ($column["DATA_TYPE"] ?? "") === "varchar";
-    }
-
     static public function addRolToUser($userCod, $rolescod)
     {
-        if (!self::roleUserCodeIsText()) {
-            return false;
-        }
-
         return self::activateUserRole($userCod, $rolescod);
     }
 
@@ -294,12 +280,11 @@ class Security extends \Dao\Table
 
     static public function setRolesToUser($userCod, array $rolescod)
     {
-        if (!self::roleUserCodeIsText()) {
-            return false;
-        }
-
         $conn = self::getConn();
-        $conn->beginTransaction();
+        $ownsTransaction = !$conn->inTransaction();
+        if ($ownsTransaction) {
+            $conn->beginTransaction();
+        }
         try {
             $usuario = self::obtenerUnRegistro(
                 "SELECT usercod FROM usuario WHERE usercod = :usercod FOR UPDATE",
@@ -307,7 +292,9 @@ class Security extends \Dao\Table
                 $conn
             );
             if (!$usuario) {
-                $conn->rollBack();
+                if ($ownsTransaction) {
+                    $conn->rollBack();
+                }
                 return false;
             }
             self::executeNonQuery(
@@ -318,10 +305,14 @@ class Security extends \Dao\Table
             foreach ($rolescod as $rol) {
                 self::activateUserRole($userCod, $rol);
             }
-            $conn->commit();
+            if ($ownsTransaction) {
+                $conn->commit();
+            }
             return true;
         } catch (\Throwable $error) {
-            $conn->rollBack();
+            if ($ownsTransaction && $conn->inTransaction()) {
+                $conn->rollBack();
+            }
             throw $error;
         }
     }

@@ -14,10 +14,14 @@ class Security {
     }
     public static function logout()
     {
-        unset($_SESSION["login"]);
+        unset($_SESSION["login"], $_SESSION["CHECKOUT_XSRF_TOKEN"], $_SESSION["orderid"], $_SESSION["checkout_order"], $_SESSION["checkout_last_ventacod"]);
     }
     public static function login($userId, $userName, $userEmail)
     {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        unset($_SESSION["CHECKOUT_XSRF_TOKEN"], $_SESSION["orderid"], $_SESSION["checkout_order"], $_SESSION["checkout_last_ventacod"]);
         $_SESSION["login"] = array(
             "isLogged" => true,
             "userId" => $userId,
@@ -29,6 +33,16 @@ class Security {
     {
         return isset($_SESSION["login"]) && $_SESSION["login"]["isLogged"];
     }
+    public static function canShop(): bool
+    {
+        if (!self::isLogged()) {
+            return false;
+        }
+        $userId = self::getUserId();
+        return self::isInRol($userId, "ADM") ||
+            (!self::isInRol($userId, "INV") && !self::isInRol($userId, "CONS"));
+    }
+
     public static function getUser()
     {
         if (isset($_SESSION["login"])) {

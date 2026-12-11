@@ -42,9 +42,9 @@
                 <td>{{prodest}}</td>
                 <td>
                     <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DSP&prodcod={{prodcod}}">Ver</a>
-                    {{if canEdit}}<br/>
+                    {{if ~canEdit}}<br/>
                     <a href="index.php?page=Mnt-Productos-ProductoForm&mode=UPD&prodcod={{prodcod}}">Editar</a><br/>
-                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DEL&prodcod={{prodcod}}">Eliminar</a>{{endif canEdit}}
+                    <a href="index.php?page=Mnt-Productos-ProductoForm&mode=DEL&prodcod={{prodcod}}">Eliminar</a>{{endif ~canEdit}}
                 </td>
             </tr>
             {{endfor productos}}

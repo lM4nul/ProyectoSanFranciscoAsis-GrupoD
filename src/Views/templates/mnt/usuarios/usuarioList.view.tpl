@@ -27,9 +27,9 @@
                 <td>{{rolesTxt}}</td>
                 <td>
                     <a href="index.php?page=Mnt-Usuarios-UsuarioForm&mode=DSP&usercod={{usercod}}">Ver</a>
-                    {{if canEdit}}
+                    {{if &canEdit}}
                     <a href="index.php?page=Mnt-Usuarios-UsuarioForm&mode=UPD&usercod={{usercod}}">Editar</a>
-                    {{endif canEdit}}
+                    {{endif &canEdit}}
                 </td>
             </tr>
             {{endfor usuarios}}

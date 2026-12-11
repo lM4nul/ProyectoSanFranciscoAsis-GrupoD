@@ -5,6 +5,7 @@ class NoAuth extends PublicController
 {
     public function run() :void
     {
+        http_response_code(403);
         if (\Utilities\Security::isLogged()){
             if (\Utilities\Context::getContextByKey("PRIVATE_LAYOUT") !== "") {
                 \Views\Renderer::render(

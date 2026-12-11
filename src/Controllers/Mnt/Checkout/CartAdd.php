@@ -16,6 +16,9 @@ class CartAdd extends PublicController
             Site::redirectToWithMsg("index.php?page=Sec_Login", "Debe iniciar sesión para agregar productos a la carretilla.");
             return;
         }
+        if (!Security::canShop()) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if (!$this->isPostBack()) {
             Site::redirectTo("index.php?page=Mnt-Checkout-Catalogo");
             return;
@@ -28,22 +31,15 @@ class CartAdd extends PublicController
         }
 
         $usercod = Security::getUserId();
-        $prodcod = (string) ($_POST["prodcod"] ?? "");
-        $ctd = intval($_POST["crrctd"] ?? 1);
+        $prodcod = is_string($_POST["prodcod"] ?? null) ? $_POST["prodcod"] : "";
+        $ctd = filter_var($_POST["crrctd"] ?? null, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 2147483647]]);
 
-        if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod) || $ctd <= 0) {
+        if (!preg_match('/^(?:CODPRO-[0-9]{4,13}|[1-9][0-9]{0,18})$/D', $prodcod) || $ctd <= 0) {
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Catalogo", "Datos inválidos para agregar al carrito.");
             return;
         }
 
         try {
-            if (!CarretillaDao::hasTextCodes()) {
-                Site::redirectToWithMsg(
-                    "index.php?page=Mnt-Checkout-Catalogo",
-                    "La carretilla requiere la migración 07 de códigos antes de agregar productos."
-                );
-                return;
-            }
             $conn = \Dao\Dao::getConn();
             $conn->beginTransaction();
 
