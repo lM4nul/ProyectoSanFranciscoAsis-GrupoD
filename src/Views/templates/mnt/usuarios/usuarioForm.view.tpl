@@ -27,7 +27,7 @@
             <legend>Roles</legend>
             {{foreach roles}}
             <label>
-                <input type="checkbox" name="roles[]" value="{{rolescod}}" {{checkedAttr}} {{if soloLectura}}disabled{{endif soloLectura}} /> {{rolesdsc}}
+                <input type="checkbox" name="roles[]" value="{{rolescod}}" {{checkedAttr}} {{if &soloLectura}}disabled{{endif &soloLectura}} /> {{rolesdsc}}
             </label>
             {{endfor roles}}
         </fieldset>

@@ -47,6 +47,10 @@ class ProductoForm extends PrivateController
     {
 
         $this->getQueryParams();
+        $canEdit = $this->isFeatureAutorized("INV_EDIT");
+        if (($this->mode !== "DSP" && !$canEdit) || ($this->mode === "DSP" && $this->isPostBack())) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if ($this->isPostBack()) {
             $this->getPostBody();
             if ($this->validatePostBody()) {
@@ -88,7 +92,7 @@ class ProductoForm extends PrivateController
             if ($tmpProdcod === "NA") {
                 $this->registerError("El Código del Producto no fue enviado este formulario", true);
             }
-            if (!is_string($tmpProdcod) || !preg_match('/^CODPRO-[0-9]{4,13}$/D', $tmpProdcod)) {
+            if (!is_string($tmpProdcod) || !preg_match('/^(?:CODPRO-[0-9]{4,13}|[1-9][0-9]{0,18})$/D', $tmpProdcod)) {
                 $this->registerError("El Código del Producto no es válido", true);
             }
             $this->prodcod = $tmpProdcod;
@@ -116,7 +120,12 @@ class ProductoForm extends PrivateController
     private function getPostBody(): void
     {
         $this->validateXsfToken($_POST["xsftoken"] ?? "");
-        $this->prodcod = (string) ($_POST["prodcod"] ?? "");
+        if ($this->mode === "INS") {
+            $this->prodcod = (string) ($_POST["prodcod"] ?? "");
+        }
+        if ($this->mode === "DEL") {
+            return;
+        }
         $this->catcod = trim((string) ($_POST["catcod"] ?? ""));
         $this->prodnombre = $this->xss($_POST["prodnombre"] ?? "");
         $this->proddescripcion = $this->xss($_POST["proddescripcion"] ?? "");
@@ -131,11 +140,11 @@ class ProductoForm extends PrivateController
     private function validatePostBody(): bool
     {
         if ($this->mode === "DEL") {
-            if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $this->prodcod)) {
+            if (!preg_match('/^(?:CODPRO-[0-9]{4,13}|[1-9][0-9]{0,18})$/D', $this->prodcod)) {
                 $this->registerError("El Código del Producto no es válido", true);
             }
             if (ProductoDao::enUso($this->prodcod)) {
-                $this->registerError("No se puede eliminar el producto porque está asociado a detalles de venta.", true);
+                $this->registerError("No se puede eliminar el producto porque tiene ventas o registros en carretillas. Puedes desactivarlo desde Editar.", true);
             }
             return !$this->hasErrors;
         }
@@ -152,20 +161,23 @@ class ProductoForm extends PrivateController
             $this->registerError("El Nombre del Producto es requerido", true);
         }
 
-        if (!is_numeric($_POST["prodprecio"] ?? "") || $this->prodprecio < 0) {
+        if (!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D', (string) ($_POST["prodprecio"] ?? ""))) {
             $this->registerError("El Precio debe ser un número mayor o igual a cero", true);
         }
 
-        if (!is_numeric($_POST["prodstock"] ?? "") || $this->prodstock < 0) {
+        if (filter_var($_POST["prodstock"] ?? null, FILTER_VALIDATE_INT, ["options" => ["min_range" => 0, "max_range" => 2147483647]]) === false) {
             $this->registerError("El Stock debe ser un número entero mayor o igual a cero", true);
         }
 
+        if ($this->mode === "UPD" && $this->prodstock < \Dao\Store\Carretilla::getReservedQty($this->prodcod)) {
+            $this->registerError("El stock no puede quedar por debajo de la cantidad reservada en carretillas.", true);
+        }
         if (!in_array($_POST["prodrequiereceta"] ?? "", ["0", "1"], true)) {
             $this->registerError("Requiere receta debe ser 0 o 1", true);
         }
 
-        if (Validators::IsEmpty($this->prodest)) {
-            $this->registerError("El Estado es requerido", true);
+        if (!in_array($this->prodest, ["ACT", "INA"], true)) {
+            $this->registerError("Selecciona un estado válido: ACT o INA.", true);
         }
 
         return !$this->hasErrors;

@@ -24,6 +24,9 @@ class RolForm extends PrivateController
     public function run(): void
     {
         $this->getQueryParams();
+        if ($this->mode !== "DSP" && !$this->isFeatureAutorized("ROL_EDIT")) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if ($this->isPostBack()) {
             if (!$this->isFeatureAutorized("ROL_EDIT")) {
                 throw new \Controllers\PrivateNoAuthException();
@@ -112,6 +115,9 @@ class RolForm extends PrivateController
             $this->fail("Solicitud inválida. Intente de nuevo.", true);
         }
         $this->mode = $_POST["mode"] ?? "INS";
+        if (!in_array($this->mode, ["INS", "UPD"], true)) {
+            $this->fail("Modo no válido para guardar roles", true);
+        }
         $this->rolescod = $this->xss($_POST["rolescod"] ?? "");
         $this->rolesdsc = $this->xss($_POST["rolesdsc"] ?? "");
         $this->rolesest = $_POST["rolesest"] ?? "ACT";
@@ -139,10 +145,50 @@ class RolForm extends PrivateController
             $this->fail("El estado indicado no es válido");
             return false;
         }
+        $validFunctions = array_column(SecurityDao::getAllFunciones(), "fncod");
+        if (!is_array($this->funcionesSeleccionadas) ||
+            array_filter($this->funcionesSeleccionadas, static function ($function) use ($validFunctions) {
+                return !is_string($function) || !in_array($function, $validFunctions, true);
+            })) {
+            $this->fail("Selecciona permisos activos y válidos.");
+            return false;
+        }
+        if ($this->rolescod === "ADM" && ($this->rolesest !== "ACT" || array_diff(
+            ["ROL_EDIT", "USR_EDIT", RolForm::class, RolList::class,
+             \Controllers\Mnt\Usuarios\UsuarioForm::class, \Controllers\Mnt\Usuarios\UsuarioList::class],
+            $this->funcionesSeleccionadas
+        ))) {
+            $this->fail("El rol Administrador debe conservar activo el acceso a usuarios y roles.");
+            return false;
+        }
         return true;
     }
 
     private function save(): bool
+    {
+        $connection = \Dao\Dao::getConn();
+        $connection->beginTransaction();
+        try {
+            if (!$this->persist()) {
+                $connection->rollBack();
+                return false;
+            }
+            $connection->commit();
+        } catch (\Throwable $error) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            throw $error;
+        }
+        \Utilities\Nav::invalidateNavData();
+        Site::redirectToWithMsg(
+            ROL_FORM_LIST_URL,
+            $this->mode === "INS" ? "Rol creado satisfactoriamente" : "Rol actualizado satisfactoriamente"
+        );
+        return true;
+    }
+
+    private function persist(): bool
     {
         if ($this->mode === "INS") {
             if (SecurityDao::getRol($this->rolescod)) {
@@ -159,11 +205,6 @@ class RolForm extends PrivateController
         }
 
         SecurityDao::setFuncionesToRol($this->rolescod, $this->funcionesSeleccionadas);
-        \Utilities\Nav::invalidateNavData();
-        Site::redirectToWithMsg(
-            ROL_FORM_LIST_URL,
-            $this->mode === "INS" ? "Rol creado satisfactoriamente" : "Rol actualizado satisfactoriamente"
-        );
         return true;
     }
 

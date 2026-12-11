@@ -26,7 +26,7 @@ class UsuarioList extends PrivateController
         Renderer::render(USUARIO_LIST_VIEW, array(
             "usuarios" => $tmp,
             "hasUsuarios" => count($tmp) > 0,
-            "canEdit" => $this->isFeatureAutorized("USR_EDIT")
+            "canEdit" => $this->isFeatureAutorized("USR_EDIT") && \Utilities\Security::isInRol(\Utilities\Security::getUserId(), "ADM")
         ));
     }
 }

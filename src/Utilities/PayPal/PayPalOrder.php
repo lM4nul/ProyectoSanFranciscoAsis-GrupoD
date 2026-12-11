@@ -1,6 +1,6 @@
 <?php
 
-namespace Utilities\Paypal;
+namespace Utilities\PayPal;
 
 class PayPalOrder
 {
@@ -73,8 +73,8 @@ class PayPalOrder
         $newItem["name"] = $name;
         $newItem["description"] = $description;
         $newItem["sku"] = $sku;
-        $newItem["unit_amount"]["value"] = (string) $price;
-        $newItem["tax"]["value"] = (string) $tax;
+        $newItem["unit_amount"]["value"] = number_format((float) $price, 2, ".", "");
+        $newItem["tax"]["value"] = number_format((float) $tax, 2, ".", "");
         $newItem["quantity"] = (string) $quantity;
         $newItem["category"] = $category;
 
@@ -92,9 +92,9 @@ class PayPalOrder
         $taxTotal += ((float) $newItem["tax"]["value"]  *  (float) $newItem["quantity"]);
         $total = $itemTotal + $taxTotal;
 
-        $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"] = (string) $itemTotal;
-        $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"] = (string) $taxTotal;
-        $this->_body["purchase_units"][0]["amount"]["value"] = (string) $total;
+        $this->_body["purchase_units"][0]["amount"]["breakdown"]["item_total"]["value"] = number_format((float) $itemTotal, 2, ".", "");
+        $this->_body["purchase_units"][0]["amount"]["breakdown"]["tax_total"]["value"] = number_format((float) $taxTotal, 2, ".", "");
+        $this->_body["purchase_units"][0]["amount"]["value"] = number_format((float) $total, 2, ".", "");
     }
 
     public function  __construct($referenceID, $cancel_url, $return_url)

@@ -14,10 +14,17 @@ class Ventas extends PrivateController
 {
     public function run(): void
     {
+        $dateFilter = static function ($value): string {
+            if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value)) {
+                return "";
+            }
+            [$year, $month, $day] = array_map("intval", explode("-", $value));
+            return checkdate($month, $day, $year) ? $value : "";
+        };
         $filtros = array(
-            "desde" => $_GET["desde"] ?? "",
-            "hasta" => $_GET["hasta"] ?? "",
-            "estado" => $_GET["estado"] ?? "",
+            "desde" => $dateFilter($_GET["desde"] ?? ""),
+            "hasta" => $dateFilter($_GET["hasta"] ?? ""),
+            "estado" => in_array($_GET["estado"] ?? "", ["PEN", "PAG", "ANU"], true) ? $_GET["estado"] : "",
             "prodcod" => (string) ($_GET["prodcod"] ?? ""),
             "usercod" => (string) ($_GET["usercod"] ?? "")
         );

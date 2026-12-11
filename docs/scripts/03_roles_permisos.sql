@@ -69,14 +69,22 @@ INSERT INTO `funciones_roles` (`rolescod`, `fncod`, `fnrolest`) VALUES
     ('CONS', 'Menu_Roles', 'ACT'),
     ('CONS', 'Menu_Reportes', 'ACT'),
     ('CONS', 'Controllers\\Mnt\\Categorias\\CategoriaList', 'ACT'),
+    ('CONS', 'Controllers\\Mnt\\Categorias\\CategoriaForm', 'ACT'),
     ('CONS', 'Controllers\\Mnt\\Productos\\ProductoList', 'ACT'),
+    ('CONS', 'Controllers\\Mnt\\Productos\\ProductoForm', 'ACT'),
     ('CONS', 'Controllers\\Mnt\\Usuarios\\UsuarioList', 'ACT'),
+    ('CONS', 'Controllers\\Mnt\\Usuarios\\UsuarioForm', 'ACT'),
     ('CONS', 'Controllers\\Mnt\\Roles\\RolList', 'ACT'),
+    ('CONS', 'Controllers\\Mnt\\Roles\\RolForm', 'ACT'),
     ('CONS', 'Controllers\\Rpts\\Ventas', 'ACT')
 ON DUPLICATE KEY UPDATE `fnrolest` = 'ACT';
 
 INSERT INTO `roles_usuarios` (`usercod`, `rolescod`, `roleuserest`, `roleuserfch`)
-VALUES (2, 'ADM', 'ACT', NOW())
+SELECT usercod, CASE useremail
+    WHEN 'inventario@clinica.com' THEN 'INV'
+    WHEN 'consultor@clinica.com' THEN 'CONS'
+END, 'ACT', NOW()
+FROM usuario WHERE useremail IN ('inventario@clinica.com', 'consultor@clinica.com')
 ON DUPLICATE KEY UPDATE `roleuserest` = 'ACT';
 
 SET FOREIGN_KEY_CHECKS = 0;

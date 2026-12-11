@@ -2,7 +2,9 @@
     <div class="catalog-heading">
         <h1 id="catalog-title">Catálogo de productos</h1>
         {{if isLogged}}
+        {{if showCart}}
         <a class="store-button store-button-secondary" href="index.php?page=Mnt-Checkout-Cart">Ver carretilla ({{cartItemCount}})</a>
+        {{endif showCart}}
         {{endif isLogged}}
     </div>
     {{if showLoginMsg}}

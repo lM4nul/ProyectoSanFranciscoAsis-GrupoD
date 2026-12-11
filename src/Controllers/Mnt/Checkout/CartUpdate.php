@@ -16,6 +16,9 @@ class CartUpdate extends PublicController
             Site::redirectToWithMsg("index.php?page=Sec_Login", "Debe iniciar sesión para modificar la carretilla.");
             return;
         }
+        if (!Security::canShop()) {
+            throw new \Controllers\PrivateNoAuthException();
+        }
         if (!$this->isPostBack()) {
             Site::redirectTo("index.php?page=Mnt-Checkout-Cart");
             return;
@@ -28,17 +31,16 @@ class CartUpdate extends PublicController
         }
 
         $usercod = Security::getUserId();
-        $prodcod = (string) ($_POST["prodcod"] ?? "");
-        $ctd = intval($_POST["crrctd"] ?? 0);
+        $prodcod = is_string($_POST["prodcod"] ?? null) ? $_POST["prodcod"] : "";
+        $ctd = filter_var($_POST["crrctd"] ?? null, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 2147483647]]);
 
-        if (!preg_match('/^CODPRO-[0-9]{4,13}$/D', $prodcod)) {
+        if (!preg_match('/^(?:CODPRO-[0-9]{4,13}|[1-9][0-9]{0,18})$/D', $prodcod)) {
             Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Producto inválido.");
             return;
         }
 
-        if ($ctd <= 0) {
-            CarretillaDao::remove($usercod, $prodcod);
-            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Producto eliminado de la carretilla.");
+        if ($ctd === false) {
+            Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "Ingresa una cantidad entera mayor que cero.");
             return;
         }
 
@@ -55,7 +57,7 @@ class CartUpdate extends PublicController
                 Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "El producto no está en la carretilla.");
                 return;
             }
-            if ($item["crrest"] !== "ACT" || strtotime($item["crrexpira"]) <= time()) {
+            if ($item["crrest"] !== "ACT") {
                 $conn->rollBack();
                 Site::redirectToWithMsg("index.php?page=Mnt-Checkout-Cart", "La reserva de este producto expiró. Vuelva a agregarlo.");
                 return;
